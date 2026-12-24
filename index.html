@@ -4,169 +4,232 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ananya Patel G P, Assistant Professor at GM University</title>
-<meta name="description" content="Assistant Professor in Information Science and Engineering at GM University, Davanagere. Send a packet through five layers of teaching, placements, research and engineering.">
+<meta name="description" content="Ananya Patel G P is an Assistant Professor and the Internship and Placement Coordinator in Information Science and Engineering at GM University, Davanagere.">
 <meta property="og:title" content="Ananya Patel G P">
-<meta property="og:description" content="Send a packet with your name through five layers of teaching, placements, research and engineering.">
+<meta property="og:description" content="Assistant Professor and Internship and Placement Coordinator, Information Science and Engineering, GM University.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ananya-patel-gp.github.io/">
-<meta name="theme-color" content="#12143c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 29 9 16 15 3 9z' fill='%23ff8a2b'/%3E%3Cpath d='M3 15l13 6 13-6v3l-13 6-13-6z' fill='%236f95ff'/%3E%3Cpath d='M3 22l13 6 13-6v2l-13 6-13-6z' fill='%232fd08a'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230b8f88'/%3E%3Ccircle cx='16' cy='17' r='11.5' fill='%23f5a50c'/%3E%3Ccircle cx='16' cy='18' r='8.5' fill='%231767c4'/%3E%3Ccircle cx='16' cy='19' r='5' fill='%23082a4a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:opsz,wght@8..60,400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500..900&family=Red+Hat+Text:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?3">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
-<body data-layer="0">
-<a class="skip" href="#content">Skip to content</a>
-<canvas id="world" aria-hidden="true"></canvas>
+<body>
+<a class="skip" href="#about">Skip to content</a>
+<div class="bar" aria-hidden="true"></div>
 
-<header class="top">
-  <a class="me" href="#top">Ananya Patel G P</a>
-  <nav class="layers" aria-label="Layers">
-    <a href="#teaching" data-i="5">Teaching</a><a href="#placements" data-i="4">Placements</a><a href="#research" data-i="3">Research</a><a href="#engineering" data-i="2">Engineering</a><a href="#foundations" data-i="1">Foundations</a>
-  </nav>
-  <button class="tool" id="askBtn" type="button">Ask</button>
-  <button class="tool" id="themeBtn" type="button">Light</button>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="me" href="#home"><span class="mark" aria-hidden="true"></span>Ananya Patel G P</a>
+    <nav id="nav" aria-label="Sections">
+      <a href="#about">About</a><a href="#teaching">Teaching</a><a href="#placements">Placements</a><a href="#research">Research</a><a href="#projects">Projects</a><a href="#journey">Journey</a><a href="#certificates">Certificates</a><a href="#contact">Contact</a>
+    </nav>
+    <button class="tool" id="askBtn" type="button">Ask</button>
+    <button class="tool" id="themeBtn" type="button">Dark</button>
+    <button class="tool" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
 </header>
 
-<main id="content">
-  <div class="hero stop" id="top">
-    <h1>Ananya Patel G&nbsp;P</h1>
-    <p class="role">Assistant Professor, Information Science and Engineering, GM University</p>
-    <p class="lead">I teach programming, networks and web development, coordinate internships and placements for my department, and research privacy in federated IoT networks.</p>
-    <form class="send" id="send">
-      <label for="name">Put your name in a packet and follow it through the network</label>
-      <div class="row"><input id="name" type="text" maxlength="14" autocomplete="off" placeholder="Your name"><button class="btn">Send packet</button></div>
-    </form>
-    <p class="links"><button class="link" id="tourBtn" type="button">Take the narrated tour</button><a href="https://www.linkedin.com/in/ananya-patel-gp">LinkedIn</a><a href="https://github.com/ananya-patel-gp">GitHub</a></p>
-  </div>
-
-  <section class="stop" id="teaching" data-layer="5">
-    <h2>Teaching</h2>
-    <p class="why">In a network, the application layer is the part people actually use. For me, that is the classroom.</p>
-    <ul class="courses">
-      <li>Object-Oriented Programming</li>
-      <li>Software Development Methodology</li>
-      <li>Fundamentals of Computer Networks</li>
-      <li>Web Development</li>
-    </ul>
-    <div class="lab">
-      <h3>Routing lab</h3>
-      <p>Each link has a cost, and packets take the cheapest path. Click a link to cut it, and watch the network find another way.</p>
-      <svg id="net" viewBox="0 0 600 300" role="group" aria-label="Network of seven routers"></svg>
-      <button class="btn quiet" id="fix" type="button">Restore all links</button>
-      <p class="out" id="route" aria-live="polite"></p>
-    </div>
-    <dl class="rows">
-      <div><dt>Dec 2026 to now</dt><dd><strong>Assistant Professor</strong>Department of Information Science and Engineering, GM University, Davanagere</dd></div>
-      <div><dt>Aug 2025 to Dec 2026</dt><dd><strong>Faculty</strong>Department of Information Science and Engineering, GM University, Davanagere</dd></div>
-      <div><dt>3 to 5 Dec 2026</dt><dd><strong>Faculty Coordinator, Engineer's Eye</strong>An event at IGNITRON 2K26, the national-level tech fest of GM University</dd></div>
-    </dl>
-  </section>
-
-  <section class="stop" id="placements" data-layer="4">
-    <h2>Placements</h2>
-    <p class="why">The transport layer gets data from one end to the other. My version is helping students get from the classroom to industry.</p>
-    <p class="big">I am the Internship and Placement Coordinator for the Department of Information Science and Engineering at GM University.</p>
-    <div class="lab">
-      <h3>Write to me</h3>
-      <p>Pick who you are for a message you can edit, copy and send on LinkedIn.</p>
-      <div class="row" id="who"><button class="btn quiet" type="button" data-w="0" aria-pressed="true">I'm hiring</button><button class="btn quiet" type="button" data-w="1" aria-pressed="false">I'm a student</button><button class="btn quiet" type="button" data-w="2" aria-pressed="false">I'm a researcher</button></div>
-      <textarea id="msg" aria-label="Your message"></textarea>
-      <div class="row"><button class="btn" id="copy" type="button">Copy message</button><a href="https://www.linkedin.com/in/ananya-patel-gp">Open my LinkedIn</a></div>
+<main>
+  <section class="hero" id="home">
+    <div class="wrap">
+      <div class="words">
+        <h1>Ananya Patel&nbsp;G&nbsp;P</h1>
+        <p class="role">Assistant Professor and Placement Coordinator</p>
+        <p class="lead">I teach programming, networks and web development at GM University, help students into internships and jobs, and research privacy for connected devices.</p>
+        <div class="row"><a class="btn" href="#contact">Contact me</a><button class="btn line" id="tourBtn" type="button">Take a spoken tour</button></div>
+        <p class="links"><a href="https://www.linkedin.com/in/ananya-patel-gp">LinkedIn</a><a href="https://github.com/ananya-patel-gp">GitHub</a><button class="link cv" type="button">Print my CV</button></p>
+      </div>
+      <div class="stage" id="stage">
+        <div class="panel"><div class="eye" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+        <canvas id="world" role="img" aria-label="A turning 3D object for the chosen role"></canvas>
+        <div class="picks" role="group" aria-label="Choose a role"><button type="button" aria-pressed="true">Teaching</button><button type="button" aria-pressed="false">Placements</button><button type="button" aria-pressed="false">Research</button><button type="button" aria-pressed="false">Data</button></div>
+      </div>
     </div>
   </section>
 
-  <section class="stop" id="research" data-layer="3">
-    <h2>Research</h2>
-    <p class="why">The network layer connects networks that are nothing alike. My paper is about keeping devices on them private while they learn together.</p>
-    <article class="paper">
-      <h3>Layer-Wise Differential Privacy for Federated Intrusion Detection in Heterogeneous IoT Networks</h3>
-      <p>Presented at the International Conference on Computing, Communication and Mobile Networks (ICCMN 2026), 23 to 24 October 2026.</p>
-    </article>
-    <div class="lab">
-      <h3>Privacy lab</h3>
-      <p>Thirty devices each share three layers of a model. Give each layer its own noise. Single bars stop revealing a device, while the average line moves far less.</p>
-      <canvas id="dp" width="1200" height="560" role="img" aria-label="Bar charts of thirty device values for three model layers"></canvas>
-      <div class="slide"><label for="n0">First layer</label><input type="range" id="n0" min="0" max="100" value="15"><output id="o0"></output></div>
-      <div class="slide"><label for="n1">Middle layer</label><input type="range" id="n1" min="0" max="100" value="35"><output id="o1"></output></div>
-      <div class="slide"><label for="n2">Last layer</label><input type="range" id="n2" min="0" max="100" value="70"><output id="o2"></output></div>
-      <p class="small">The figure beside each slider is how far that layer's average moved. A simplified illustration, not the method or results from the paper.</p>
+  <section id="about">
+    <div class="wrap">
+      <div class="two">
+        <div>
+          <h2>About</h2>
+          <p class="lead">I am an Assistant Professor in the Department of Information Science and Engineering at GM University, Davanagere, and its Internship and Placement Coordinator.</p>
+          <p>I joined the department as Faculty in August 2025, during my M.Tech in Data Engineering. My research looks at how connected devices can learn together without giving away their private data, and I build streaming data systems with Kafka and Python.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>University</dt><dd>GM University, Davanagere</dd></div>
+          <div><dt>Department</dt><dd>Information Science and Engineering</dd></div>
+          <div><dt>Highest degree</dt><dd>M.Tech, Data Engineering, 9.4 CGPA</dd></div>
+          <div><dt>Research area</dt><dd>Privacy in federated learning for IoT</dd></div>
+        </dl>
+      </div>
+      <div class="three skills">
+        <div><h3>Data</h3><ul><li>Data engineering</li><li>Python</li><li>Machine learning</li></ul></div>
+        <div><h3>Networks and cloud</h3><ul><li>Computer networking</li><li>Cloud computing</li><li>Edge computing</li></ul></div>
+        <div><h3>Software</h3><ul><li>Software development</li><li>Web development</li><li>Object-oriented programming</li></ul></div>
+      </div>
     </div>
   </section>
 
-  <section class="stop" id="engineering" data-layer="2">
-    <h2>Engineering</h2>
-    <p class="why">The data link layer moves data across one real connection at a time. This is the hands-on work.</p>
-    <article>
-      <h3>QuickBasket</h3>
-      <p>A real-time event streaming pipeline for a grocery delivery application, built with Apache Kafka and Flask in Python. <a href="https://github.com/ananya-patel-gp/QuickBasket-Kafka">See the code on GitHub</a></p>
-    </article>
-    <div class="lab">
-      <h3>Streaming lab</h3>
-      <p>Orders land in three partitions and workers clear them. Stop a worker, and another picks up its partition.</p>
-      <canvas id="kafka" width="1200" height="480" role="img" aria-label="Orders moving through three partitions to three workers"></canvas>
-      <div class="row"><button class="btn" id="one" type="button">Place an order</button><button class="btn quiet" id="rush" type="button">Rush hour</button><button class="btn quiet" type="button" data-k="0" aria-pressed="true">Worker 1 on</button><button class="btn quiet" type="button" data-k="1" aria-pressed="true">Worker 2 on</button><button class="btn quiet" type="button" data-k="2" aria-pressed="true">Worker 3 on</button></div>
-      <p class="out" id="kout"></p>
-      <p class="small">A simulation of how Kafka shares work, not the project's own code.</p>
+  <section id="teaching" class="tone">
+    <div class="wrap">
+      <div class="head"><h2>Teaching</h2><p>The four courses I teach to engineering students.</p></div>
+      <ul class="courses">
+        <li class="tilt" style="--c:#1767c4"><div class="pic"><canvas data-model="blocks" width="560" height="560"></canvas></div><h3>Object-Oriented Programming</h3><p>Building software from classes and objects that can be reused.</p></li>
+        <li class="tilt" style="--c:#0b8f88"><div class="pic"><canvas data-model="cycle" width="560" height="560"></canvas></div><h3>Software Development Methodology</h3><p>Taking software from an idea to a tested, working release.</p></li>
+        <li class="tilt" style="--c:#8f2d6c"><div class="pic"><canvas data-model="net" width="560" height="560"></canvas></div><h3>Fundamentals of Computer Networks</h3><p>How computers find each other and exchange data.</p></li>
+        <li class="tilt" style="--c:#0b2c4d"><div class="pic"><canvas data-model="web" width="560" height="560"></canvas></div><h3>Web Development</h3><p>Designing and building pages that work on any screen.</p></li>
+      </ul>
     </div>
-    <dl class="rows">
-      <div><dt>Mar to Jun 2026</dt><dd><strong>Data Engineering Intern, Swavik</strong>Online internship in data engineering, completed during my M.Tech</dd></div>
-      <div><dt>Aug to Sep 2023</dt><dd><strong>SDE Intern, Technologics Global Pvt Ltd</strong>30-day internship in Industrial Application of Python, AI and ML</dd></div>
-    </dl>
-    <h3 class="sub">Skills</h3>
-    <ul class="skills"><li>Data engineering</li><li>Python</li><li>Machine learning</li><li>Cloud computing</li><li>Edge computing</li><li>Software development</li><li>Web development</li><li>Computer networking</li><li>Object-oriented programming</li></ul>
   </section>
 
-  <section class="stop" id="foundations" data-layer="1">
-    <h2>Foundations</h2>
-    <p class="why">Everything above rests on the physical layer, where a message is only a signal on a wire.</p>
-    <div class="lab">
-      <h3>Signal lab</h3>
-      <p>Type anything to see it as bits and as Manchester code, the signal early Ethernet cables carried.</p>
-      <input id="sig" type="text" maxlength="14" aria-label="Text to turn into a signal">
-      <canvas id="wave" width="1200" height="300" role="img" aria-label="Signal for the first four letters"></canvas>
-      <p class="small">First four letters shown. A rise in the middle of a bit is 1, a fall is 0.</p>
+  <section id="placements">
+    <div class="wrap">
+      <div class="feature">
+        <div class="pic tilt" style="--c:#0b8f88"><canvas data-model="place" width="760" height="760"></canvas></div>
+        <div>
+          <h2>Placements</h2>
+          <p class="lead">As Internship and Placement Coordinator, I connect Information Science and Engineering students with companies.</p>
+          <div class="pair">
+            <div><h3>For companies</h3><p>Hiring interns or graduates? Send me the dates, roles and eligibility.</p><a href="#contact" data-who="0">Write as a company</a></div>
+            <div><h3>For students</h3><p>Looking for guidance? Tell me your semester and what you are aiming for.</p><a href="#contact" data-who="1">Write as a student</a></div>
+          </div>
+        </div>
+      </div>
     </div>
-    <h3 class="sub">Education</h3>
-    <dl class="rows">
-      <div><dt>2024 to 2026</dt><dd><strong>M.Tech, Data Engineering</strong>GM University, 9.4 CGPA</dd></div>
-      <div><dt>2020 to 2024</dt><dd><strong>B.E., Information Science and Engineering</strong>GM Institute of Technology. Member, Google Developer Student Clubs</dd></div>
-      <div><dt>2018 to 2020</dt><dd><strong>Pre-University Course, PCMB</strong>Anubhava Mantapa PU College</dd></div>
-      <div><dt>2016 to 2018</dt><dd><strong>High school</strong>Sri Taralabalu Jagadguru High School</dd></div>
-    </dl>
-    <h3 class="sub">Certificates</h3>
-    <dl class="rows">
-      <div><dt>Dec 2026</dt><dd><strong>Agentic AI Foundations, Frameworks and Responsible Deployment</strong>AICTE ATAL faculty development program, KLE Technological University</dd></div>
-      <div><dt>Jan to Mar 2026</dt><dd><strong>Edge Computing</strong>NPTEL, IIT Kanpur, 8 weeks</dd></div>
-      <div><dt>Dec 2025</dt><dd><strong>Empowering Educators: AI for Teaching, Research and Innovation</strong>AICTE ATAL faculty development program, Vidya Vikas Institute of Engineering and Technology</dd></div>
-      <div><dt>Sep 2023</dt><dd><strong>The Arcade, Level 3</strong>Google Cloud</dd></div>
-      <div><dt>Jun 2023</dt><dd><strong>Python Training</strong>Besant Technologies</dd></div>
-      <div><dt>2023</dt><dd><strong>Certificate of Cloud Mastery</strong>Google Developer Student Clubs, GMIT</dd></div>
-    </dl>
   </section>
 
-  <footer class="stop" id="end">
-    <p class="big" id="arrived"></p>
-    <p class="lead noprint">Hiring, studying or researching something similar? I would like to hear from you.</p>
-    <p class="row" style="margin-top:2rem"><a class="btn" href="https://www.linkedin.com/in/ananya-patel-gp">Connect on LinkedIn</a><button class="btn quiet" type="button" id="cv">Print my CV</button><a class="noprint" href="#top">Back to the top</a></p>
-    <p class="small" style="margin-top:3rem">Ananya Patel G P, Davanagere, Karnataka, India. linkedin.com/in/ananya-patel-gp</p>
-  </footer>
+  <section id="research" class="deep">
+    <div class="wrap">
+      <div class="feature flip">
+        <div>
+          <h2>Research</h2>
+          <h3 class="paper">Layer-Wise Differential Privacy for Federated Intrusion Detection in Heterogeneous IoT Networks</h3>
+          <p class="lead">Presented at the International Conference on Computing, Communication and Mobile Networks (ICCMN 2026), 23 to 24 October 2026.</p>
+          <p>Devices of different kinds can learn to spot attacks together without sharing their raw data. The paper is about protecting what they do share, one model layer at a time.</p>
+          <div class="row"><a class="btn" href="#demos" data-demo="1">Try the privacy demo</a><a href="#contact" data-who="2">Write as a researcher</a></div>
+        </div>
+        <div class="pic tilt" style="--c:#f0a00a"><canvas data-model="guard" width="760" height="760"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <div class="feature">
+        <div class="pic tilt" style="--c:#1767c4"><canvas data-model="data" width="760" height="760"></canvas></div>
+        <div>
+          <h2>Projects</h2>
+          <h3 class="paper">QuickBasket</h3>
+          <p class="lead">A real-time event streaming pipeline for a grocery delivery application.</p>
+          <ul class="tags"><li>Apache Kafka</li><li>Flask</li><li>Python</li></ul>
+          <div class="row"><a class="btn" href="https://github.com/ananya-patel-gp/QuickBasket-Kafka">See the code</a><a href="#demos" data-demo="2">Try the streaming demo</a></div>
+        </div>
+      </div>
+
+      <div id="demos" class="demos">
+        <div class="head"><h2>Classroom demos</h2><p>Four ideas from networks and data that are easier to see than to read about.</p></div>
+        <div class="tabs" role="tablist" aria-label="Demos"><button role="tab" type="button" id="t0" aria-controls="d0" aria-selected="true">Routing</button><button role="tab" type="button" id="t1" aria-controls="d1" aria-selected="false" tabindex="-1">Privacy</button><button role="tab" type="button" id="t2" aria-controls="d2" aria-selected="false" tabindex="-1">Streaming</button><button role="tab" type="button" id="t3" aria-controls="d3" aria-selected="false" tabindex="-1">Signals</button></div>
+        <div class="demo" id="d0" role="tabpanel" aria-labelledby="t0">
+          <div><h3>How packets find a path</h3><p>Each link has a cost, and packets take the cheapest route. Click a link to cut it, and the network finds another way.</p><p class="out" id="route" aria-live="polite"></p><button class="btn line" id="fix" type="button">Restore all links</button></div>
+          <svg id="net" viewBox="0 0 600 300" role="group" aria-label="Network of seven points"></svg>
+        </div>
+        <div class="demo" id="d1" role="tabpanel" aria-labelledby="t1" hidden>
+          <div><h3>How noise protects a device</h3><p>Thirty devices each share three layers of a model. Add noise and single bars stop revealing a device, while the average line moves far less.</p>
+            <div class="slide"><label for="n0">First layer</label><input type="range" id="n0" min="0" max="100" value="15"><output id="o0"></output></div>
+            <div class="slide"><label for="n1">Middle layer</label><input type="range" id="n1" min="0" max="100" value="35"><output id="o1"></output></div>
+            <div class="slide"><label for="n2">Last layer</label><input type="range" id="n2" min="0" max="100" value="70"><output id="o2"></output></div>
+            <p class="small">A simplified illustration, not the method or results from the paper.</p></div>
+          <canvas id="dp" width="1200" height="560" role="img" aria-label="Bar charts of thirty device values for three model layers"></canvas>
+        </div>
+        <div class="demo" id="d2" role="tabpanel" aria-labelledby="t2" hidden>
+          <div><h3>How a stream keeps moving</h3><p>Orders land in three partitions and workers clear them. Stop a worker, and another picks up its partition.</p><div class="row"><button class="btn" id="one" type="button">Place an order</button><button class="btn line" id="rush" type="button">Rush hour</button></div><div class="row"><button class="btn line" type="button" data-k="0" aria-pressed="true">Worker 1 on</button><button class="btn line" type="button" data-k="1" aria-pressed="true">Worker 2 on</button><button class="btn line" type="button" data-k="2" aria-pressed="true">Worker 3 on</button></div><p class="out" id="kout"></p><p class="small">A simulation of how Kafka shares work, not the project's own code.</p></div>
+          <canvas id="kafka" width="1200" height="480" role="img" aria-label="Orders moving through three partitions to three workers"></canvas>
+        </div>
+        <div class="demo" id="d3" role="tabpanel" aria-labelledby="t3" hidden>
+          <div><h3>How text becomes a signal</h3><p>Type anything to see it as bits and as Manchester code, the signal early Ethernet cables carried.</p><input id="sig" type="text" maxlength="14" aria-label="Text to turn into a signal"><p class="small">First four letters shown. A rise in the middle of a bit is 1, a fall is 0.</p></div>
+          <canvas id="wave" width="1200" height="300" role="img" aria-label="Signal for the first four letters"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="journey" class="tone">
+    <div class="wrap">
+      <div class="head"><h2>Journey</h2><p>Where I have worked, and where I studied.</p></div>
+      <div class="two even">
+        <div>
+          <h3>Experience</h3>
+          <ol class="path">
+            <li><span>Dec 2026 to now</span><strong>Assistant Professor</strong>Information Science and Engineering, GM University</li>
+            <li><span>3 to 5 Dec 2026</span><strong>Faculty Coordinator, Engineer's Eye</strong>An event at IGNITRON 2K26, the national-level tech fest of GM University</li>
+            <li><span>Aug 2025 to Dec 2026</span><strong>Faculty</strong>Information Science and Engineering, GM University</li>
+            <li><span>Mar to Jun 2026</span><strong>Data Engineering Intern</strong>Swavik, online, during my M.Tech</li>
+            <li><span>Aug to Sep 2023</span><strong>SDE Intern</strong>Technologics Global Pvt Ltd, 30 days in Industrial Application of Python, AI and ML</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Education</h3>
+          <ol class="path">
+            <li><span>2024 to 2026</span><strong>M.Tech, Data Engineering</strong>GM University, 9.4 CGPA</li>
+            <li><span>2020 to 2024</span><strong>B.E., Information Science and Engineering</strong>GM Institute of Technology. Member, Google Developer Student Clubs</li>
+            <li><span>2018 to 2020</span><strong>Pre-University Course, PCMB</strong>Anubhava Mantapa PU College</li>
+            <li><span>2016 to 2018</span><strong>High school</strong>Sri Taralabalu Jagadguru High School</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="certificates">
+    <div class="wrap">
+      <div class="head"><h2>Certificates</h2><p>Faculty development programs and training I have completed.</p></div>
+      <ol class="flow" id="flow">
+        <li style="--c:#0b8f88"><strong>Agentic AI Foundations, Frameworks and Responsible Deployment</strong><p>AICTE ATAL faculty development program, KLE Technological University</p><span>Dec 2026</span></li>
+        <li style="--c:#1767c4"><strong>Edge Computing</strong><p>NPTEL, IIT Kanpur, 8 weeks</p><span>Jan to Mar 2026</span></li>
+        <li style="--c:#8f2d6c"><strong>Empowering Educators: AI for Teaching, Research and Innovation</strong><p>AICTE ATAL faculty development program, Vidya Vikas Institute of Engineering and Technology</p><span>Dec 2025</span></li>
+        <li style="--c:#0b2c4d"><strong>The Arcade, Level 3</strong><p>Google Cloud</p><span>Sep 2023</span></li>
+        <li style="--c:#0b8f88"><strong>Python Training</strong><p>Besant Technologies</p><span>Jun 2023</span></li>
+        <li style="--c:#1767c4"><strong>Certificate of Cloud Mastery</strong><p>Google Developer Student Clubs, GMIT</p><span>2023</span></li>
+      </ol>
+      <div class="row mid"><button class="btn line" id="prev" type="button">Previous</button><p id="count" aria-live="polite"></p><button class="btn line" id="next" type="button">Next</button></div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="reach">
+        <div class="eye" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div>
+          <h2>Contact</h2>
+          <p class="lead">Hiring, studying or researching something similar? I would like to hear from you.</p>
+          <p class="links"><a href="https://www.linkedin.com/in/ananya-patel-gp">LinkedIn</a><a href="https://github.com/ananya-patel-gp">GitHub</a><button class="link cv" type="button">Print my CV</button></p>
+        </div>
+        <div class="letter">
+          <div class="who" id="who" role="group" aria-label="Who is writing"><button type="button" aria-pressed="true">Company</button><button type="button" aria-pressed="false">Student</button><button type="button" aria-pressed="false">Researcher</button></div>
+          <textarea id="msg" aria-label="Your message"></textarea>
+          <div class="row"><button class="btn" id="copy" type="button">Copy message</button><a href="https://www.linkedin.com/in/ananya-patel-gp">Open my LinkedIn to send it</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
-<div class="frame" aria-hidden="true"><p id="where"></p><ol id="segs"></ol></div>
+<footer><div class="wrap"><p>Ananya Patel G P, Davanagere, Karnataka, India</p><a href="#home">Back to the top</a></div></footer>
 
-<div class="tour" id="tour" hidden><p id="cap" aria-live="polite"></p><div class="row"><button class="link" id="next" type="button">Next</button><button class="link" id="voice" type="button">Turn voice off</button><button class="link" id="stopTour" type="button">End tour</button></div></div>
+<div class="tour" id="tour" hidden><p id="cap" aria-live="polite"></p><div class="row"><button class="link" id="tourNext" type="button">Next</button><button class="link" id="voice" type="button">Turn voice off</button><button class="link" id="tourEnd" type="button">End tour</button></div></div>
 
 <dialog id="ask" aria-label="Ask about Ananya">
-  <form method="dialog"><input id="q" type="text" placeholder="Ask about courses, research, placements..." aria-label="Your question" autocomplete="off"><button class="btn" value="close" style="--a:#1a1d45;--on:#fff">Close</button></form>
+  <form method="dialog"><input id="q" type="text" placeholder="Ask about courses, research, placements..." aria-label="Your question" autocomplete="off"><button class="btn" value="close">Close</button></form>
   <ul id="answers"></ul>
-  <p class="small">Answers come from this page and are found in your browser. Pick one to go there.</p>
+  <p class="small">Answers come from this page. Pick one to go there.</p>
 </dialog>
 
-<script src="site.js" defer></script>
-<script src="labs.js" defer></script>
-<script src="scene.js" type="module"></script>
+<script src="app.js?3" defer></script>
+<script src="demos.js?3" defer></script>
+<script src="hero.js?3" type="module"></script>
 </body>
 </html>
