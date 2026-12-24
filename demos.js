@@ -106,7 +106,7 @@
   function stream(dt) {
     var a = css('--a'), ink = css('--ink'), bg = css('--bg'), line = css('--line'), y = [90, 240, 390];
     kc.clearRect(0, 0, 1200, 480);
-    kc.font = '600 26px "Red Hat Display", Arial'; kc.textBaseline = 'middle'; kc.textAlign = 'center';
+    kc.font = '600 26px Manrope, Arial'; kc.textBaseline = 'middle'; kc.textAlign = 'center';
     var lanes = [[], [], []];
     orders.forEach(function (o) { lanes[o.p].push(o); });
     lanes.forEach(function (q, p) {
@@ -151,9 +151,9 @@
     for (i = 0; i < t.length; i++) bits += ('0000000' + (t.charCodeAt(i) & 255).toString(2)).slice(-8);
     var step = 1200 / 32, hi = 130, lo = 230, x = 0;
     wc.clearRect(0, 0, 1200, 300);
-    wc.fillStyle = css('--ink'); wc.textAlign = 'center'; wc.font = '700 34px "Red Hat Display", Arial';
+    wc.fillStyle = css('--ink'); wc.textAlign = 'center'; wc.font = '700 34px Manrope, Arial';
     for (i = 0; i < t.length; i++) wc.fillText(t[i], (i * 8 + 4) * step, 34);
-    wc.font = '600 24px "Red Hat Display", Arial'; wc.fillStyle = css('--soft');
+    wc.font = '600 24px Manrope, Arial'; wc.fillStyle = css('--soft');
     for (i = 0; i < bits.length; i++) wc.fillText(bits[i], (i + 0.5) * step, 84);
     wc.strokeStyle = css('--a'); wc.lineWidth = 6; wc.lineJoin = 'round'; wc.beginPath();
     for (i = 0; i < bits.length; i++) {
