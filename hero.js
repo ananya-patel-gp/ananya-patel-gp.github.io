@@ -91,7 +91,7 @@ function build() {
     let ratio = Math.min(devicePixelRatio || 1, 1.6), W = 0, seen = true, going = false;
     const size = () => { W = canvas.clientWidth; if (!W) return; renderer.setPixelRatio(ratio); renderer.setSize(W, canvas.clientHeight, false); cam.fov = 26; cam.aspect = W / canvas.clientHeight; cam.updateProjectionMatrix(); if (!going) draw(0); };
     ring.forEach(g => { g.visible = true; });
-    let turn = site.calm ? 0 : -2.2, vel = 0, spin = 0, held = null, px = 0, py = 0, mx = 0, my = 0, then = 0, t = 0, slow = 0, n = 0;
+    let turn = site.calm ? 0 : -2.2, vel = 0, spin = 0, held = null, px = 0, py = 0, mx = 0, my = 0, then = 0, t = 0, slow = 0, n = 0, rest = false;
     function draw(dt) {
       t += dt; const goal = site.pick, k = 1 - Math.exp(-dt * 4.2);
       turn = site.calm ? goal : mix(turn, goal, k); mx = mix(mx, px, 1 - Math.exp(-dt * 5)); my = mix(my, py, 1 - Math.exp(-dt * 5));
@@ -104,19 +104,23 @@ function build() {
       aim(mx * 0.05, 0.05 - my * 0.03, 9.6); renderer.render(scene, cam);
     }
     function frame(now) {
-      if (!seen || document.hidden) { going = false; return; }
+      if (!seen || document.hidden || (rest && settled())) { going = false; return; }
       requestAnimationFrame(frame); const gap = now - then; then = now; if (gap > 200) return draw(0.016);
-      if (++n > 30 && ratio > 0.75) { slow += gap; if (n === 120) { if (slow / 90 > 21) { ratio = Math.max(0.75, ratio * 0.7); size(); } n = 0; slow = 0; } }
+      if (++n > 20) slow += gap;
+      if (n === 65) { const ms = slow / 45; n = 0; slow = 0; if (ms > 27) { if (ratio > 1) { ratio = 1; size(); } else ease(true); } else if (ms < 20 && rest) ease(false); }
       draw(Math.min(gap / 1000, 0.05));
     }
+    /* On a busy computer, stop moving unless someone asks for movement */
+    const settled = () => held === null && Math.abs(turn - site.pick) < 0.004 && Math.abs(vel) < 0.02 && Math.abs(spin - Math.round(spin / 6.2832) * 6.2832) < 0.01;
+    function ease(on) { if (on && !rest) site.say('touched'); rest = on; document.documentElement.classList.toggle('still', on); }
     const wake = () => { if (going || site.calm || !seen || document.hidden) return; going = true; then = 0; requestAnimationFrame(frame); };
     new ResizeObserver(size).observe(canvas); size();
     new IntersectionObserver(e => { seen = e[0].isIntersecting; wake(); }).observe(stage); document.addEventListener('visibilitychange', wake);
-    canvas.addEventListener('pointerdown', e => { held = e.clientX; vel = 0; canvas.setPointerCapture(e.pointerId); site.say('touched'); });
+    canvas.addEventListener('pointerdown', e => { held = e.clientX; vel = 0; canvas.setPointerCapture(e.pointerId); site.say('touched'); wake(); });
     canvas.addEventListener('pointermove', e => { if (held === null) return; const d = (e.clientX - held) * 0.011; held = e.clientX; spin += d; vel = d * 55; if (site.calm) draw(0); });
     ['pointerup', 'pointercancel'].forEach(k => canvas.addEventListener(k, () => { held = null; }));
-    addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && seen) { px = e.clientX / innerWidth * 2 - 1; py = 1 - e.clientY / innerHeight * 2; } }, { passive: true });
-    site.on(w => { if (w === 'pick' && !going) draw(0); });
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && seen && !rest) { px = e.clientX / innerWidth * 2 - 1; py = 1 - e.clientY / innerHeight * 2; } }, { passive: true });
+    site.on(w => { if (w === 'pick') { if (site.calm) draw(0); else wake(); } });
     stage.classList.add('live'); wake();
   }
   setTimeout(shoot, 30);
