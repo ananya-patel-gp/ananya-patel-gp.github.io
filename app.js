@@ -1,135 +1,204 @@
+/* State shared with the demos and the 3D hero */
+var site = {
+  calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  pick: 0, msg: 'hello', noise: 0.4, workers: [true, true, true], listeners: [],
+  on: function (f) { this.listeners.push(f); },
+  say: function (what) { this.listeners.forEach(function (f) { f(what); }); }
+};
 (function () {
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var stage = document.getElementById('stage');
-  var stack = document.getElementById('stack');
-  var plates = [].slice.call(stack.querySelectorAll('.plate'))
-    .sort(function (a, b) { return a.dataset.i - b.dataset.i; });
-  var wires = stack.querySelectorAll('.wires i');
-  var packets = stack.querySelectorAll('.packets i');
-  var shadow = stack.querySelector('.shadow');
-  var bar = document.querySelectorAll('.bar a');
-  var wide = matchMedia('(min-width: 961px)');
-  var active = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var all = function (s) { return [].slice.call(document.querySelectorAll(s)); };
+  var root = document.documentElement;
+  function press(list, i) { list.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i); }); }
+  function go(id) { $(id).scrollIntoView(); }
 
-  /* Which layer is being read */
-  var marks = [].slice.call(document.querySelectorAll('.hero, section, footer'));
-  function setLayer(n) {
-    if (n === active) return;
-    active = n;
-    document.body.dataset.layer = n;
-    stage.classList.toggle('focus', n > 0 && wide.matches);
-    plates.forEach(function (p) { p.classList.toggle('on', +p.dataset.i === n); });
-    bar.forEach(function (a) { a.classList.toggle('on', +a.dataset.i === n); });
-  }
-  var seen = new IntersectionObserver(function (es) {
+  /* Which section is on screen, without reading layout while scrolling */
+  var links = all('nav a');
+  var spy = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
-      if (e.isIntersecting) setLayer(+(e.target.dataset.layer || 0));
+      if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle('on', a.hash === '#' + e.target.id); });
     });
-  }, { rootMargin: '-45% 0px -54% 0px' });
-  marks.forEach(function (m) { seen.observe(m); });
+  }, { rootMargin: '-35% 0px -60%' });
+  all('main > section').forEach(function (s) { spy.observe(s); });
+  $('menuBtn').addEventListener('click', function () { this.setAttribute('aria-expanded', $('nav').classList.toggle('open')); });
+  $('nav').addEventListener('click', function () { this.classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', false); });
 
-  /* Turning the stack */
-  var rx = 58, rz = -36, trx = 58, trz = -36, down = null, moved = 0;
-  stage.addEventListener('pointerdown', function (e) {
-    down = { x: e.clientX, y: e.clientY, rx: trx, rz: trz }; moved = 0;
-    stage.classList.add('drag');
-  });
-  addEventListener('pointermove', function (e) {
-    if (!down) return;
-    var dx = e.clientX - down.x, dy = e.clientY - down.y;
-    moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
-    trz = down.rz - dx * 0.35;
-    trx = Math.max(38, Math.min(76, down.rx - dy * 0.15));
-  });
-  function up() { down = null; stage.classList.remove('drag'); }
-  addEventListener('pointerup', up);
-  addEventListener('pointercancel', up);
-  stack.addEventListener('dragstart', function (e) { e.preventDefault(); });
-  stack.addEventListener('click', function (e) {
-    if (moved > 6) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
-
-  /* Layout of the plates along the vertical axis */
-  var z = [0, 0, 0, 0, 0], start = null;
-  function targets(size) {
-    var g = size * 0.27, a = wide.matches ? active : 0, t = [], y = 0, i;
-    for (i = 0; i < 5; i++) {
-      if (i > 0) {
-        if (!a) y += g;
-        else if (i === a) y += size * 0.62;       /* gap above the open layer */
-        else if (i === a - 1) y += size * 0.26;
-        else y += size * 0.17;
-      }
-      t.push(y);
-    }
-    var mid = a ? (t[a - 1] * 0.6 + t[4] * 0.2) : y / 2;
-    return t.map(function (v) { return v - mid; });
+  /* The hero: change role by hand, or let it turn by itself until someone does */
+  var picks = all('.picks button'), auto = 0;
+  function pick(i) {
+    var n = picks.length, now = ((site.pick % n) + n) % n, d = ((i - now) % n + n) % n;
+    site.pick += d > n / 2 ? d - n : d; press(picks, i); site.say('pick');
   }
-  function ease(x) { return 1 - Math.pow(1 - x, 4); }
-
-  function frame(now) {
-    if (start === null) start = now;
-    var t = (now - start) / 1000, size = stack.offsetWidth, want = targets(size), i;
-    var k = calm ? 1 : 0.09;
-    rx += (trx - rx) * (calm ? 1 : 0.12);
-    rz += (trz - rz) * (calm ? 1 : 0.12);
-    var sway = calm || down ? 0 : Math.sin(t * 0.45) * 5;
-    stack.style.transform = 'rotateX(' + rx + 'deg) rotateZ(' + (rz + sway) + 'deg)';
-    for (i = 0; i < 5; i++) {
-      z[i] += (want[i] - z[i]) * (t < 0.05 ? 1 : k);
-      var drop = calm ? 0 : (1 - ease(Math.max(0, Math.min(1, (t - i * 0.16) / 0.9)))) * size * 3;
-      plates[i].style.transform = 'translateZ(' + (z[i] + drop) + 'px)';
-    }
-    shadow.style.transform = 'translateZ(' + (z[0] - size * 0.2) + 'px)';
-    var span = z[4] - z[0], m = 16;
-    var spots = [[m, m], [size - m, m], [size - m, size - m], [m, size - m]];
-    var ready = calm ? 1 : ease(Math.max(0, Math.min(1, (t - 1.5) / 0.8)));
-    for (i = 0; i < 4; i++) {
-      wires[i].style.left = spots[i][0] + 'px';
-      wires[i].style.top = spots[i][1] + 'px';
-      wires[i].style.height = span * ready + 'px';
-      wires[i].style.transform = 'translateZ(' + z[0] + 'px) rotateX(90deg) rotateY(' + (rz + sway) + 'deg)';
-      var p = calm ? 0.2 * (i + 1) : (t * 0.16 + i * 0.27) % 1;
-      if (i % 2) p = 1 - p;
-      packets[i].style.visibility = ready < 1 ? 'hidden' : 'visible';
-      packets[i].style.transform = 'translate3d(' + spots[i][0] + 'px,' + spots[i][1] + 'px,' + (z[0] + span * p) + 'px) rotateZ(' + -(rz + sway) + 'deg) rotateX(' + -rx + 'deg)';
-    }
-    requestAnimationFrame(frame);
+  function stopAuto() { clearInterval(auto); auto = 0; }
+  picks.forEach(function (b, i) { b.addEventListener('click', function () { stopAuto(); pick(i); }); });
+  site.on(function (w) { if (w === 'touched') stopAuto(); });
+  if (!site.calm) {
+    auto = setInterval(function () { if (!document.hidden && scrollY < innerHeight * 0.6) pick((((site.pick + 1) % 4) + 4) % 4); }, 5200);
+    $('stage').addEventListener('pointerenter', stopAuto);
   }
-  requestAnimationFrame(frame);
 
-  /* Noise and average: 30 devices, repeatable random numbers */
-  var seed = 11;
-  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-  function gauss() { return Math.sqrt(-2 * Math.log(rnd())) * Math.cos(6.28318 * rnd()); }
-  var N = 30, vals = [], nz = [], n;
-  for (n = 0; n < N; n++) { vals.push(35 + rnd() * 30); nz.push(gauss()); }
-  var svg = document.getElementById('bars'), NS = 'http://www.w3.org/2000/svg';
-  function el(name, attrs) {
-    var e = document.createElementNS(NS, name);
-    for (var a in attrs) e.setAttribute(a, attrs[a]);
-    return svg.appendChild(e);
-  }
-  var bars = vals.map(function (v, j) { return el('rect', { x: j * 20 + 2, width: 14, fill: '#2450d3', rx: 2 }); });
-  var ghosts = vals.map(function (v, j) { return el('rect', { x: j * 20, width: 18, height: 3, y: Y(v), fill: '#1a1d45' }); });
-  var line = el('line', { x1: 0, x2: 600, stroke: '#ec6f12', 'stroke-width': 4 });
-  function Y(v) { return 210 - v * 2; }
-  function mean(a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; }
-  var input = document.getElementById('noise');
-  function draw() {
-    var s = input.value * 0.18;
-    var noisy = vals.map(function (v, j) { return v + nz[j] * s; });
-    noisy.forEach(function (v, j) {
-      var h = Math.max(2, Math.min(100, v));
-      bars[j].setAttribute('y', Y(h)); bars[j].setAttribute('height', h * 2);
-      ghosts[j].setAttribute('opacity', s ? 0.55 : 0);
+  /* Panels lean towards the pointer. Only transforms change. */
+  if (!site.calm && matchMedia('(hover: hover)').matches) {
+    all('.tilt, .stage').forEach(function (el) {
+      var box = null, x = 0, y = 0, queued = false;
+      if (el.closest('.feature')) el.style.setProperty('--lean', '7deg');
+      function paint() { queued = false; el.style.setProperty('--mx', x.toFixed(3)); el.style.setProperty('--my', y.toFixed(3)); }
+      function ask() { if (!queued) { queued = true; requestAnimationFrame(paint); } }
+      el.addEventListener('pointerenter', function () { box = el.getBoundingClientRect(); });
+      el.addEventListener('pointermove', function (e) {
+        if (!box) return;
+        x = Math.max(-1, Math.min(1, (e.clientX - box.left) / box.width * 2 - 1));
+        y = Math.max(-1, Math.min(1, (e.clientY - box.top) / box.height * 2 - 1)); ask();
+      }, { passive: true });
+      el.addEventListener('pointerleave', function () { box = null; x = y = 0; ask(); });
     });
-    var m = mean(noisy);
-    line.setAttribute('y1', Y(m)); line.setAttribute('y2', Y(m));
-    document.getElementById('avgT').textContent = mean(vals).toFixed(1);
-    document.getElementById('avgN').textContent = m.toFixed(1);
-    document.getElementById('err').textContent = mean(nz.map(function (q) { return Math.abs(q * s); })).toFixed(1);
   }
-  input.addEventListener('input', draw);
-  draw();
+
+  /* Demo tabs */
+  var tabs = all('[role=tab]');
+  function show(i, focus) {
+    tabs.forEach(function (t, j) { t.setAttribute('aria-selected', i === j); t.tabIndex = i === j ? 0 : -1; $('d' + j).hidden = i !== j; });
+    if (focus) tabs[i].focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(i); });
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { e.preventDefault(); show((i + d + tabs.length) % tabs.length, true); }
+    });
+  });
+  all('[data-demo]').forEach(function (a) { a.addEventListener('click', function () { show(+a.dataset.demo); }); });
+
+  /* Certificates: the front card is flat, the others turn away behind it */
+  var cards = all('#flow li'), front = 0;
+  function deal(i) {
+    var n = cards.length; front = ((i % n) + n) % n;
+    cards.forEach(function (c, j) {
+      var o = ((j - front) % n + n) % n; if (o > n / 2) o -= n;
+      c.style.setProperty('--o', o); c.classList.toggle('far', Math.abs(o) > 2); c.classList.toggle('front', !o); c.classList.toggle('left', o < 0);
+    });
+    $('count').textContent = (front + 1) + ' of ' + n;
+  }
+  $('prev').addEventListener('click', function () { deal(front - 1); });
+  $('next').addEventListener('click', function () { deal(front + 1); });
+  cards.forEach(function (c, i) { c.addEventListener('click', function () { deal(i); }); });
+  var from = null;
+  $('flow').addEventListener('pointerdown', function (e) { from = e.clientX; });
+  addEventListener('pointerup', function (e) {
+    if (from === null) return;
+    var d = e.clientX - from; from = null;
+    if (Math.abs(d) > 45) deal(front + (d < 0 ? 1 : -1));
+  });
+  deal(0);
+
+  /* Messages */
+  var notes = [
+    'Hello Ananya,\n\nWe would like to offer internships or jobs to Information Science and Engineering students at GM University. Could we talk about dates, roles and eligibility?\n\nName:\nCompany:',
+    'Hello Ananya,\n\nI am a student in the department and would like guidance on internships and placements. When would be a good time to talk?\n\nName:\nSemester:',
+    'Hello Ananya,\n\nI read about your paper on layer-wise differential privacy for federated intrusion detection and would like to discuss it.\n\nName:\nInstitution:'
+  ];
+  var who = all('#who button');
+  function write(i) { press(who, i); $('msg').value = notes[i]; }
+  who.forEach(function (b, i) { b.addEventListener('click', function () { write(i); }); });
+  all('[data-who]').forEach(function (a) { a.addEventListener('click', function () { write(+a.dataset.who); }); });
+  write(0);
+  $('copy').addEventListener('click', function () {
+    var me = this, done = function () { me.textContent = 'Copied'; setTimeout(function () { me.textContent = 'Copy message'; }, 1800); };
+    var old = function () { $('msg').select(); document.execCommand('copy'); done(); };
+    if (navigator.clipboard) navigator.clipboard.writeText($('msg').value).then(done, old); else old();
+  });
+  all('.cv').forEach(function (b) { b.addEventListener('click', function () { print(); }); });
+
+  /* Light and dark */
+  function theme(dark) {
+    root.classList.toggle('dark', dark); $('themeBtn').textContent = dark ? 'Light' : 'Dark'; site.say('theme');
+  }
+  $('themeBtn').addEventListener('click', function () {
+    var dark = !root.classList.contains('dark'); theme(dark);
+    try { localStorage.setItem('look', dark ? 'dark' : 'light'); } catch (e) {}
+  });
+  try { if (localStorage.getItem('look') === 'dark') theme(true); } catch (e) {}
+
+  /* Spoken tour */
+  var script = [
+    ['teaching', 'Ananya teaches object-oriented programming, software development methodology, computer networks and web development.'],
+    ['placements', 'She coordinates internships and placements for the Department of Information Science and Engineering.'],
+    ['research', 'Her research is on keeping devices private while they learn together. She presented it at ICCMN 2026.'],
+    ['projects', 'QuickBasket is her streaming data project, built with Kafka, Flask and Python. The demos below it are ones you can try.'],
+    ['journey', 'This is her journey, from high school to an M.Tech, two internships and teaching.'],
+    ['contact', 'To get in touch, choose who you are, copy the message and send it on LinkedIn.']
+  ];
+  var step = -1, timer = 0, speak = false, synth = window.speechSynthesis, moving = 0;
+  function label() { $('voice').textContent = speak ? 'Turn voice off' : 'Turn voice on'; }
+  function end() { clearTimeout(timer); if (synth) synth.cancel(); step = -1; $('tour').hidden = true; }
+  function advance() {
+    clearTimeout(timer); if (synth) synth.cancel();
+    if (++step >= script.length) return end();
+    var mine = step, line = script[step];
+    moving = Date.now(); go(line[0]); $('cap').textContent = line[1];
+    $('tourNext').textContent = step === script.length - 1 ? 'Finish' : 'Next';
+    if (speak) {
+      var u = new SpeechSynthesisUtterance(line[1]);
+      u.lang = 'en-IN'; u.rate = 0.97;
+      u.onend = function () { if (mine === step && speak) timer = setTimeout(advance, 900); };
+      synth.speak(u); timer = setTimeout(advance, 22000);
+    } else timer = setTimeout(advance, 7000);
+  }
+  $('tourBtn').addEventListener('click', function () { speak = !!synth; $('voice').hidden = !synth; step = -1; $('tour').hidden = false; label(); advance(); });
+  $('tourNext').addEventListener('click', advance);
+  $('tourEnd').addEventListener('click', end);
+  $('voice').addEventListener('click', function () { speak = !speak; label(); step--; advance(); });
+  ['wheel', 'touchmove'].forEach(function (t) {
+    addEventListener(t, function () { if (step >= 0 && Date.now() - moving > 400) end(); }, { passive: true });
+  });
+
+  /* Ask */
+  var facts = [
+    ['What does she teach?', 'Object-Oriented Programming, Software Development Methodology, Fundamentals of Computer Networks and Web Development.', 'teaching', 'teach course subject class oops oop sdm fcn network web java programming lecture'],
+    ['What is her current role?', 'Assistant Professor in Information Science and Engineering at GM University, Davanagere, since December 2026. She was Faculty there from August 2025.', 'journey', 'role job position work professor faculty designation university gmu gm experience who'],
+    ['What is her research about?', 'Layer-wise differential privacy for federated intrusion detection in heterogeneous IoT networks, presented at ICCMN 2026.', 'research', 'research paper publication publish conference iccmn privacy federated iot intrusion security thesis'],
+    ['Can I hire students or offer internships?', 'Yes. Ananya is the Internship and Placement Coordinator for her department. Contact has a message you can send her.', 'contact', 'hire recruit internship intern placement company job offer campus drive student'],
+    ['What has she built?', 'QuickBasket, a real-time event streaming pipeline for grocery delivery, using Apache Kafka and Flask in Python.', 'projects', 'project built build kafka flask quickbasket code github streaming portfolio'],
+    ['Where has she interned?', 'Swavik, as a Data Engineering Intern from March to June 2026, and Technologics Global from August to September 2023.', 'journey', 'internship intern swavik technologics experience industry company'],
+    ['What are her skills?', 'Data engineering, Python, machine learning, cloud and edge computing, web and software development, networking and object-oriented programming.', 'about', 'skill python machine learning ml ai cloud edge data technology tool know'],
+    ['Where did she study?', 'M.Tech in Data Engineering at GM University with 9.4 CGPA, and B.E. in Information Science and Engineering at GM Institute of Technology.', 'journey', 'study education degree mtech btech be cgpa college school puc qualification university marks'],
+    ['Which certificates does she have?', 'Two AICTE ATAL faculty development programs, NPTEL Edge Computing, Google Cloud Arcade, Besant Python Training and GDSC Cloud Mastery.', 'certificates', 'certificate certification course nptel atal aicte google cloud training award'],
+    ['How do I contact her?', 'Message her on LinkedIn at linkedin.com/in/ananya-patel-gp. Contact can write the message for you.', 'contact', 'contact email phone message reach linkedin connect talk mail'],
+    ['Are there demos to try?', 'Four: how packets are routed, how noise protects a device, how a stream keeps moving and how text becomes a signal.', 'demos', 'demo lab try play routing route path dijkstra privacy noise kafka stream signal bits binary manchester']
+  ];
+  var ask = $('ask'), q = $('q');
+  function find() {
+    var ws = q.value.toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1 && !/^(is|the|she|her|does|do|what|how|can|are|has|in|of|to|me|my|you|your|did|an|and|for|where|which|about)$/.test(w); });
+    var hits = facts.map(function (f) {
+      var hay = (f[0] + ' ' + f[1] + ' ' + f[3]).toLowerCase(), keys = f[3].split(' '), s = 0;
+      ws.forEach(function (w) {
+        if (keys.indexOf(w) >= 0 || keys.indexOf(w.replace(/s$/, '')) >= 0) s += 3;
+        else if (hay.indexOf(w) >= 0) s += 1;
+      });
+      return [s, f];
+    });
+    if (ws.length) hits = hits.filter(function (h) { return h[0]; }).sort(function (a, b) { return b[0] - a[0]; });
+    var ul = $('answers'); ul.textContent = '';
+    hits.slice(0, ws.length ? 4 : 11).forEach(function (h) {
+      var li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('b');
+      t.textContent = h[1][0]; b.type = 'button'; b.appendChild(t); b.appendChild(document.createTextNode(h[1][1]));
+      b.addEventListener('click', function () { ask.close(); go(h[1][2]); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    if (!ul.children.length) {
+      var none = document.createElement('li'); none.style.padding = '.9rem .4rem';
+      none.textContent = 'Nothing on this page answers that. Try "research", "courses" or "placements", or ask Ananya on LinkedIn.'; ul.appendChild(none);
+    }
+  }
+  function openAsk() { end(); q.value = ''; find(); ask.showModal(); q.focus(); }
+  $('askBtn').addEventListener('click', openAsk);
+  q.addEventListener('input', find);
+  q.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); var b = $('answers').querySelector('button'); if (b) b.click(); }
+  });
+  ask.addEventListener('click', function (e) { if (e.target === ask) ask.close(); });
+  addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!ask.open) openAsk(); }
+    if (e.key === 'Escape') end();
+  });
 })();
