@@ -14,7 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="night.css">
+<link rel="stylesheet" href="site.css?6">
+<script>(function(d){d.className='js';var on=0;try{on=localStorage.getItem('motion')==='on'}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches&&!on)d.className='js calm'})(document.documentElement)</script>
 </head>
 <body>
 <a class="skip" href="#about">Skip to content</a>
@@ -33,19 +34,22 @@
 
 <main>
   <section class="hero" id="home">
-    <div class="sky" aria-hidden="true"><canvas data-art="ribbon" data-turn="0"></canvas><canvas data-art="ribbon" data-turn="1"></canvas></div>
+    <div class="sky" aria-hidden="true"><canvas data-ribbon="0"></canvas></div>
     <div class="wrap">
       <div class="words">
         <h1>Ananya <br>Patel&nbsp;G&nbsp;P</h1>
-        <p class="role">Assistant Professor and Placement Coordinator</p>
+        <p class="role"><span class="one">Assistant Professor and Placement Coordinator</span><span class="turns" aria-hidden="true"><b class="cur">Assistant Professor</b><b>Internship and Placement Coordinator</b><b>IoT Privacy Researcher</b></span></p>
         <p class="lead">I teach programming, networks and web development at GM University, help students into industry, and research privacy for connected devices.</p>
         <div class="row"><a class="btn" href="#contact">Contact me</a><button class="btn line cv" type="button">Print my CV</button></div>
-        <p class="links"><button class="link" id="tourBtn" type="button">Take a spoken tour</button><a href="https://www.linkedin.com/in/ananya-patel-gp">LinkedIn</a><a href="https://github.com/ananya-patel-gp">GitHub</a></p>
+        <p class="links"><button class="link" id="tourBtn" type="button">Take a spoken tour</button><a href="https://www.linkedin.com/in/ananya-patel-gp">LinkedIn</a><a href="https://github.com/ananya-patel-gp">GitHub</a><button class="link" id="motionBtn" type="button">Turn on animations</button></p>
       </div>
       <figure class="card tilt" id="card">
-        <div class="frame"><b>AP</b></div>
-        <div class="face"><canvas id="avatar" width="640" height="800" role="img" aria-label="Illustrated avatar of Ananya"></canvas></div>
+        <div class="frame"><i></i><i></i><b>AP</b></div>
+        <div class="face"><canvas id="avatar" width="520" height="650" role="img" aria-label="Illustrated avatar of Ananya"></canvas></div>
         <figcaption><strong>GM University, Davanagere</strong>Information Science and Engineering</figcaption>
+        <button class="btn hi" id="hiBtn" type="button">Say hello</button>
+        <p class="bubble" id="bubble" role="status" hidden></p>
+        <span class="chip" aria-hidden="true">Computer Networks</span><span class="chip" aria-hidden="true">Data Engineering</span><span class="chip" aria-hidden="true">Apache Kafka</span>
       </figure>
       <dl class="strip">
         <div><dt>M.Tech, 9.4 CGPA</dt><dd>Data Engineering</dd></div>
@@ -207,7 +211,7 @@
   <section id="contact">
     <div class="wrap">
       <div class="reach">
-        <canvas data-art="ribbon" data-turn="2" aria-hidden="true"></canvas>
+        <canvas data-ribbon="2" aria-hidden="true"></canvas>
         <div>
           <h2>Contact</h2>
           <p class="lead">Hiring, studying or researching something similar? I would like to hear from you.</p>
@@ -225,7 +229,7 @@
 
 <footer><div class="wrap"><p>Ananya Patel G P, Davanagere, Karnataka, India</p><a href="#home">Back to the top</a></div></footer>
 
-<div class="tour" id="tour" hidden><p id="cap" aria-live="polite"></p><div class="row"><button class="link" id="tourNext" type="button">Next</button><button class="link" id="voice" type="button">Turn voice off</button><button class="link" id="tourEnd" type="button">End tour</button></div></div>
+<div class="tour" id="tour" hidden><canvas id="talk" width="220" height="220" aria-hidden="true"></canvas><p id="cap" aria-live="polite"></p><div class="row"><button class="link" id="tourNext" type="button">Next</button><button class="link" id="voice" type="button">Turn voice off</button><button class="link" id="tourEnd" type="button">End tour</button></div></div>
 
 <dialog id="ask" aria-label="Ask about Ananya">
   <form method="dialog"><input id="q" type="text" placeholder="Ask about courses, research, placements..." aria-label="Your question" autocomplete="off"><button class="btn" value="close">Close</button></form>
@@ -233,8 +237,8 @@
   <p class="small">Answers come from this page. Pick one to go there.</p>
 </dialog>
 
-<script src="main.js" defer></script>
+<script src="site.js?6" defer></script>
 <script src="demos.js?5" defer></script>
-<script src="art.js" defer></script>
+<script src="live.js" defer></script>
 </body>
 </html>
