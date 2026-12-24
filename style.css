@@ -224,6 +224,7 @@ dialog .small{padding:.9rem 1.5rem 1.2rem}
     .reach .eye i{animation:open linear both;animation-timeline:view();animation-range:cover 0% cover 55%}
   }
 }
+.still .feature .pic,.still .courses li,.still .pic canvas,.still .reach .eye i,.still .path::before{animation:none!important}
 @keyframes arrive{from{scale:.88;translate:0 80px}}
 @keyframes lift{from{translate:0 34px}to{translate:0 -34px}}
 @keyframes open{from{scale:.35}}
