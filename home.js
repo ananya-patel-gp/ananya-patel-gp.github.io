@@ -249,13 +249,13 @@ var site = {
     ['What does she teach?', 'Object-Oriented Programming, Software Development Methodology, Fundamentals of Computer Networks and Web Development.', 'teaching', 'teach course courses subject class oops oop sdm fcn network web java programming lecture'],
     ['What is her current role?', 'Assistant Professor in Information Science and Engineering at GM University, Davanagere, since December 2026. She was Faculty there from August 2025.', 'journey', 'role job position work professor faculty designation university gmu gm experience who'],
     ['What is her research about?', 'Layer-wise differential privacy for federated intrusion detection in heterogeneous IoT networks. She presented the paper at ICCMN 2026. She is also an author of the AgroMist farming robot paper in IJRPR, December 2026.', 'research', 'research paper papers publication publish conference iccmn privacy federated iot intrusion security thesis'],
-    ['Which student projects has she guided?', 'Eight are listed here: AGROMIST, a farming robot, at GMIT, and seven at GM University, on intrusion detection, AI for health, DevOps, a smart campus, traffic lights, code similarity and a healthcare chatbot.', 'guided', 'guide guided guidance mentor mentoring student major mini final year agromist robot farming devops chatbot campus traffic plagiarism project projects'],
+    ['Which student projects has she guided?', 'Nine are listed here. At GMIT: AGROMIST, a farming robot, and ransomware mitigation with machine learning. Seven at GM University, on intrusion detection, AI for health, DevOps, a smart campus, traffic lights, code similarity and a healthcare chatbot.', 'guided', 'guide guided guidance mentor mentoring student major mini final year agromist robot farming devops chatbot campus ransomware security traffic plagiarism project projects'],
     ['Can I hire students or offer internships?', 'Yes. Ananya is the Internship and Placement Coordinator for her department. Choose “Leave a message” and I will write one for you to send.', 'leadership', 'hire recruit recruiter intern placement placements company job offer campus drive hiring'],
-    ['What has she built?', 'QuickBasket, a grocery delivery web app in Python and Flask. It simulates Kafka-style events to keep stock correct, predict shortages and track deliveries.', 'live', 'project projects built build kafka sqlite app stock flask quickbasket code github streaming portfolio'],
+    ['What has she built?', 'QuickBasket, a grocery delivery web app in Python and Flask. It uses events to keep stock correct, predict shortages and track deliveries.', 'live', 'project projects built build kafka sqlite app stock flask quickbasket code github streaming portfolio'],
     ['Where has she interned?', 'At Swavik, online, as a Data Engineering Intern from 30 March to 30 June 2026, and at Technologics Global in Bengaluru from August to September 2023.', 'journey', 'internship internships interned swavik technologics experience industry company'],
     ['What are her skills?', 'Data engineering, Python, machine learning, cloud and edge computing, web and software development, networking and object-oriented programming.', 'skills', 'skill skills python machine learning ml ai cloud edge data technology tool know'],
     ['Where did she study?', 'M.Tech in Data Engineering at GM University with 9.4 CGPA, and B.E. in Information Science and Engineering at GM Institute of Technology.', 'journey', 'study studied education degree mtech btech be cgpa college school puc qualification university marks'],
-    ['Which certificates does she have?', 'Two AICTE ATAL faculty development programs, NPTEL Edge Computing, Google Cloud Arcade, Besant Python Training and GDSC Cloud Mastery.', 'certificates', 'certificate certificates certification course nptel atal aicte google cloud training award'],
+    ['Which certificates does she have?', 'Nine can be opened here, including ICCMN 2026, IGNITRON 2K26, two AICTE ATAL programs, NPTEL Edge Computing and Google Cloud Arcade.', 'certificates', 'certificate certificates certification course nptel atal aicte google cloud training award'],
     ['How do I contact her?', 'Message her on LinkedIn at linkedin.com/in/ananya-patel-gp. “Leave a message” writes the message for you.', 'contact', 'contact email phone message reach linkedin connect talk mail number'],
     ['What can students use here?', 'Interview practice with a timer, a quiz on each course, a placement checklist and a subnet calculator.', 'live', 'student students tool tools quiz interview practice prepare preparation checklist resume subnet calculator ip mcq test revision'],
     ['Are there demos to try?', 'Four: how packets are routed, how noise protects a device, how a stream keeps moving and how text becomes a signal.', 'live', 'demo demos lab try play routing route path dijkstra noise stream signal bits binary manchester'],
@@ -299,6 +299,17 @@ var site = {
   function talk(i) { open($('talk')); if (i !== undefined) chats[1].write(i); else if (fine) chats[1].input.focus(); }
   $('fab').addEventListener('click', function () { talk(); }); $('aboutPaper').addEventListener('click', function () { talk(); chats[1].ask('research paper', 'Tell me about the paper'); });
   all('dialog').forEach(function (d) { d.addEventListener('close', function () { cover(false); var t = $('toast'); if (d.contains(t)) doc.body.appendChild(t); }); d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); });
+
+  /* ---------- Certificates ---------- */
+  var certs = all('#certs [data-cert]'), showing = 0;
+  function cert(i) {
+    showing = (i + certs.length) % certs.length; var b = certs[showing], img = $('certI'); img.src = 'film-cert-' + b.dataset.cert + '.webp';
+    $('certT').textContent = b.querySelector('b').textContent; $('certP').textContent = b.querySelectorAll('.ct span')[0].textContent + ', ' + b.querySelector('.when').textContent; img.alt = 'Certificate: ' + $('certT').textContent;
+  }
+  doc.addEventListener('click', function (e) { var b = e.target.closest('[data-cert]'); if (!b) return; cert(certs.findIndex(function (c) { return c.dataset.cert === b.dataset.cert; })); open($('cert')); });
+  $('certA').addEventListener('click', function () { cert(showing - 1); }); $('certB').addEventListener('click', function () { cert(showing + 1); });
+  $('cert').addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') cert(showing - 1); if (e.key === 'ArrowRight') cert(showing + 1); });
+  $('allCerts').addEventListener('click', function () { var on = $('certs').classList.toggle('all'); this.setAttribute('aria-expanded', on); this.firstElementChild.textContent = on ? 'Show fewer' : 'View all ' + certs.length + ' certificates'; });
 
   /* ---------- Search ---------- */
   var find = $('find'), q = $('q'), hits = $('hits'), pick = 0, rows = [];
