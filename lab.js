@@ -1,4 +1,4 @@
-/* Student lab: eight tools in one window. Each is set up the first time it is opened, and stops when the window closes. */
+/* The tool window. Eight tools live here, and the larger ones are fetched when they are first opened. Every tool stops when the window closes. */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var all = function (s) { return [].slice.call(document.querySelectorAll(s)); };
@@ -6,18 +6,35 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function make(tag, text, into) { var o = document.createElement(tag); if (text) o.textContent = text; into.appendChild(o); return o; }
   var box = $('tool'), ready = {}, now = '', frame = 0, then = 0;
-  var names = { interview: 'Interview practice', quiz: 'Quiz', ready: 'Placement checklist', subnet: 'Subnet calculator', route: 'How packets find a path', noise: 'How noise protects a device', queue: 'How a stream keeps moving', signal: 'How text becomes a signal' };
+  var names = { interview: 'Interview practice', quiz: 'Quiz', ready: 'Placement checklist', subnet: 'Subnet calculator', route: 'How packets find a path', noise: 'How noise protects a device', queue: 'How a stream keeps moving', signal: 'How text becomes a signal',
+    resume: 'Resume builder', aptitude: 'Aptitude practice', python: 'Python practice', sql: 'SQL practice', cgpa: 'CGPA calculator', discuss: 'Group discussion practice',
+    guide: 'Study guide', uml: 'Class diagram maker', board: 'Sprint board', packet: 'Packet builder', web: 'Web page editor',
+    train: 'Learning together', spray: 'Spray only the sick plants', entropy: 'Catching ransomware early', similar: 'Code comparison', release: 'A release with no downtime', lights: 'Smarter traffic signals', inside: 'Inside the project' };
+  var parts = { students: ['resume', 'aptitude', 'python', 'sql', 'cgpa', 'discuss'], courses: ['guide', 'uml', 'board', 'packet', 'web'], demos: ['train', 'spray', 'entropy', 'similar', 'release', 'lights', 'inside'] }, asked = {};
   function open(kit, arg) {
+    if (!names[kit]) return; if (!kits[kit]) return bring(kit, arg);
+    if (box.open && now !== kit && ready[now] && ready[now].stop) ready[now].stop();
     now = kit; $('toolName').textContent = names[kit]; all('.kit').forEach(function (k) { k.hidden = k.dataset.kit !== kit; });
     if (!ready[kit]) ready[kit] = kits[kit]() || {}; if (site.quiet) site.quiet();
     if (!box.open) box.showModal(); box.scrollTop = 0; site.cover(true); if (ready[kit].start) ready[kit].start(arg); if (ready[kit].tick) { then = performance.now(); cancelAnimationFrame(frame); frame = requestAnimationFrame(tick); }
   }
   function tick(t) { if (!box.open || !ready[now].tick) return; var dt = Math.max(0, Math.min(0.05, (t - then) / 1000)); then = t; ready[now].tick(dt); frame = requestAnimationFrame(tick); }
+  /* the larger tools come in three files, each fetched once */
+  function fetchPart(p) {
+    if (!asked.look) asked.look = new Promise(function (ok) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'kits.css?13'; l.onload = l.onerror = ok; document.head.appendChild(l); });
+    if (!asked[p]) asked[p] = new Promise(function (ok, no) { var j = document.createElement('script'); j.src = 'kits-' + p + '.js?13'; j.onload = ok; j.onerror = function () { asked[p] = 0; j.remove(); no(); }; document.head.appendChild(j); });
+    return Promise.all([asked.look, asked[p]]);
+  }
+  function bring(kit, arg) {
+    var p = Object.keys(parts).filter(function (k) { return parts[k].indexOf(kit) >= 0; })[0]; box.classList.add('wait');
+    fetchPart(p).then(function () { if (kits[kit]) open(kit, arg); }, function () { site.toast('That did not load. Check your connection and try again.'); });
+  }
+  $('toolLink').addEventListener('click', function () { site.copy('https://ananya-patel-gp.github.io/?tool=' + now + (now === 'guide' || now === 'inside' || now === 'quiz' ? '&n=' + (ready[now].at ? ready[now].at() : 0) : ''), 'Link copied. Anyone can open this tool with it.'); });
   $('toolEnd').addEventListener('click', function () { box.close(); });
-  box.addEventListener('close', function () { if (ready[now] && ready[now].stop) ready[now].stop(); });
+  box.addEventListener('close', function () { if (!box.open && ready[now] && ready[now].stop) ready[now].stop(); });
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-tool]'); if (b) open(b.dataset.tool, b.dataset.quiz); });
 
-  var kits = {
+  var kits = site.kits = {
   /* ---------- Interview practice ---------- */
   interview: function () {
   var asks = [
@@ -98,7 +115,7 @@
       $('why').textContent = n === 5 ? 'Full marks. Try another course.' : n > 2 ? 'Good going. The dots show which ones to look at again.' : 'Go back to the basics once, then try again.'; this.textContent = 'Try again';
     });
     subjects.forEach(function (b, i) { b.addEventListener('click', function () { begin(i); }); });
-    return { start: function (i) { if (i !== undefined) begin(+i); else if (!set.length) begin(2); } };
+    return { start: function (i) { if (i !== undefined) begin(+i); else if (!set.length) begin(2); }, at: function () { return sub; } };
   },
   /* ---------- Placement checklist, kept in this browser ---------- */
   ready: function () {
@@ -203,5 +220,49 @@
     sig.addEventListener('input', draw); draw();
   }
   };
+  /* ---------- Small parts shared by the larger tools ---------- */
+  function h(sel, at) {
+    var m = sel.split('.'), e = document.createElement(m[0] || 'div'), kids = [].slice.call(arguments, 2); if (m[1]) e.className = m.slice(1).join(' ');
+    for (var k in at || {}) { var v = at[k]; if (v === undefined || v === false || v === null) continue; if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v); else if (k === 'html') e.innerHTML = v; else if (k === 'value' || k === 'checked') e[k] = v; else e.setAttribute(k, v === true ? '' : v); }
+    (function add(a) { a.forEach(function (c) { if (Array.isArray(c)) add(c); else if (c !== undefined && c !== null && c !== false) e.append(c); }); })(kids); return e;
+  }
+  function icon(n) { var s = h('span.ic', { html: '<svg class="i" aria-hidden="true"><use href="#i-' + n + '"/></svg>' }); return s.firstChild; }
+  function btn(t, on, cls, ic) { return h('button.' + (cls || 'btn'), { type: 'button', onclick: on }, ic && icon(ic), h('span', {}, t)); }
+  function seg(labels, pick, on, label) {
+    var e = h('div.who', { role: 'group', 'aria-label': label || 'Choose one' }), bs = labels.map(function (t, i) { return h('button', { type: 'button', 'aria-pressed': String(i === pick), onclick: function () { press(bs, i); on(i); } }, t); });
+    e.style.gridTemplateColumns = 'repeat(' + labels.length + ',minmax(0,1fr))'; e.append.apply(e, bs); e.set = function (i) { press(bs, i); }; return e;
+  }
+  function slide(label, lo, hi, val, on, step) { var o = h('output', {}, ''), i = h('input', { type: 'range', min: lo, max: hi, step: step || 1, value: val, 'aria-label': label, oninput: function () { o.textContent = on(+i.value); } }); o.textContent = on(+i.value, true); var e = h('div.slide', {}, h('span', {}, label), i, o); e.input = i; return e; }
+  function sw(label, on, fn) { var b = h('button.tog', { type: 'button', role: 'switch', 'aria-checked': String(on), onclick: function () { on = !on; b.setAttribute('aria-checked', String(on)); fn(on); } }, h('i'), label); return b; }
+  /* colours for code: comments, text, keywords and numbers */
+  var words = { py: /(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(def|return|if|elif|else|for|while|in|not|and|or|import|from|as|class|try|except|finally|raise|with|lambda|pass|break|continue|yield|True|False|None|is|global|print|len|range)\b|\b(\d+(?:\.\d+)?)\b/g,
+    sql: /(--[^\n]*)|('(?:''|[^'\n])*')|\b(select|from|where|and|or|not|in|like|between|order|by|group|having|join|left|right|inner|outer|on|as|asc|desc|limit|offset|distinct|union|all|insert|into|values|update|set|delete|create|table|is|null|case|when|then|else|end|with|over|partition|exists|count|sum|avg|min|max|round|coalesce)\b|\b(\d+(?:\.\d+)?)\b/gi,
+    java: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|\b(public|private|protected|static|final|abstract|class|interface|extends|implements|new|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|throws|void|int|long|double|float|boolean|char|String|true|false|null|this|super|import|package|const|let|var|function|def|in|while)\b|\b(\d+(?:\.\d+)?)\b/g,
+    html: /(&lt;!--[\s\S]*?--&gt;)|("[^"\n]*")|(&lt;\/?[a-zA-Z!][\w-]*|\/?&gt;)|(\s[a-zA-Z-]+(?==))/g, css: /(\/\*[\s\S]*?\*\/)|("[^"\n]*"|'[^'\n]*')|([a-z-]+(?=\s*:[^:]))|(#[0-9a-fA-F]{3,8}\b|\b\d+(?:\.\d+)?(?:px|rem|em|%|fr|s|vw|vh|deg)?)/g,
+    uml: /(\/\/[^\n]*)|("[^"\n]*")|\b(class|abstract|interface|extends|implements)\b|(\s--\s|\so--\s|\s\*--\s)/g };
+  function colour(t, lang) { t = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); return words[lang] ? t.replace(words[lang], function (m, a, b, c, d) { return '<b class="c' + (a ? 1 : b ? 2 : c ? 3 : 4) + '">' + m + '</b>'; }) : t; }
+  /* a small code editor: numbers, colours, Tab to indent, and Escape then Tab to leave */
+  function editor(o) {
+    var ln = h('div.ln', { 'aria-hidden': 'true' }), pre = h('pre', { 'aria-hidden': 'true' }), free = false, ta = h('textarea', { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', 'aria-label': o.label, wrap: 'off' }), e = h('div.ed', {}, pre, ta, ln);
+    function draw() { var t = ta.value, n = t.split('\n').length, s = ''; for (var i = 1; i <= n; i++) s += i + '\n'; ln.textContent = s; pre.innerHTML = (e.lines ? e.lines(t) : colour(t, o.lang)) + '\n'; move(); }
+    function move() { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; ln.style.transform = 'translateY(' + -ta.scrollTop + 'px)'; }
+    function put(t) { var a = ta.selectionStart; ta.setRangeText(t, a, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
+    ta.addEventListener('input', function () { draw(); if (o.on) o.on(ta.value); }); ta.addEventListener('scroll', move); ta.addEventListener('blur', function () { free = false; });
+    ta.addEventListener('keydown', function (k) {
+      if (k.key === 'Escape' && !free) { free = true; k.preventDefault(); k.stopPropagation(); return; }
+      if ((k.ctrlKey || k.metaKey) && k.key === 'Enter' && o.run) { k.preventDefault(); return o.run(); }
+      if (k.key === 'Tab' && !free && !k.shiftKey) { k.preventDefault(); put(o.lang === 'py' || o.lang === 'java' ? '    ' : '  '); }
+      if (k.key === 'Enter' && !k.ctrlKey && !k.metaKey) { var line = ta.value.slice(0, ta.selectionStart).split('\n').pop(), pad = /^\s*/.exec(line)[0]; if (o.lang === 'py' && /:\s*$/.test(line)) pad += '    '; if (pad) { k.preventDefault(); put('\n' + pad); } }
+      if (k.key !== 'Tab' && k.key !== 'Escape') free = false;
+    });
+    e.get = function () { return ta.value; }; e.set = function (t) { ta.value = t; ta.scrollTop = 0; draw(); }; e.draw = draw; e.input = ta; e.set(o.text || ''); return e;
+  }
+  site.ui = {
+    h: h, icon: icon, btn: btn, seg: seg, slide: slide, sw: sw, editor: editor, colour: colour, shuffle: shuffle, box: box,
+    room: function (name, cls) { var r = h('div.kit' + (cls ? '.' + cls : ''), { 'data-kit': name }); box.appendChild(r); return r; },
+    load: function (k, other) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? other : v; } catch (e) { return other; } }, save: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    file: function (name, text, type) { var a = h('a', { download: name }); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); box.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
+  };
   site.tool = open;
+  var link = /[?&]tool=(\w+)/.exec(location.search), nth = /[?&]n=(\w+)/.exec(location.search); if (link && names[link[1]]) setTimeout(function () { open(link[1], nth ? nth[1] : undefined); }, 500);
 })();

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ananya-patel-gp.github.io/sitemap.xml

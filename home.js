@@ -140,7 +140,7 @@ var site = {
   all('.hero,.mq,.me,.shelf').forEach(function (e) { idle.observe(e); });
 
   /* ---------- Bar, menu, where we are ---------- */
-  var links = all('#links a'), part = { about: 0, skills: 0, research: 1, teaching: 2, stories: 2, guided: 2, leadership: 3, events: 4, certificates: 4, journey: 5, live: 6, contact: 7 };
+  var links = all('#links a'), part = { about: 0, news: 0, skills: 0, research: 1, teaching: 2, stories: 2, guided: 2, students: 3, leadership: 4, events: 5, certificates: 5, journey: 6, live: 7, contact: 8 };
   var spy = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a, i) { a.classList.toggle('on', i === part[e.target.id]); }); }); }, { rootMargin: '-38% 0px -58%' });
   all('main>section').forEach(function (s) { spy.observe(s); });
   function menu(open) { var o = $('links').classList.toggle('open', open); $('menuBtn').setAttribute('aria-expanded', o); }
@@ -191,10 +191,11 @@ var site = {
     function hand() { var t = make('textarea', '', '', doc.querySelector('dialog[open]') || doc.body); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; t.select(); try { doc.execCommand('copy'); } catch (e) {} t.remove(); toast(said); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(said); }, hand); else hand();
   }
+  site.toast = toast; site.copy = copy;
   var URL_ = 'https://ananya-patel-gp.github.io/', LI = 'https://www.linkedin.com/in/ananya-patel-gp';
   var acts = {
     cite2: function () { copy('Aditi Jagannatha, Ashwini H S, Swaroop M H, Yogitha J S and Ananya Patel, "AgroMist: An Intelligent IoT-Edge Robotic Framework for Autonomous Field Navigation and Vision-Based Precision Crop Spraying," International Journal of Research Publication and Reviews, vol. 7, no. 12, pp. 595-602, December 2026.', 'Paper details copied'); },
-    cv: function () { print(); }, qr: function () { open($('qr')); },
+    cv: function () { print(); }, tools: function () { search('Tools'); }, qr: function () { open($('qr')); },
     share: function () { if (navigator.share) navigator.share({ title: 'Ananya Patel G P', text: 'Assistant Professor and Placement Coordinator, GM University', url: URL_ }).catch(function () {}); else copy(URL_, 'Link copied'); },
     save: function () {
       var card = ['BEGIN:VCARD', 'VERSION:3.0', 'N:Patel G P;Ananya;;;', 'FN:Ananya Patel G P', 'ORG:GM University;Information Science and Engineering', 'TITLE:Assistant Professor and Placement Coordinator', 'ADR;TYPE=WORK:;;GM University;Davanagere;Karnataka;;India', 'URL:' + URL_, 'URL:' + LI, 'END:VCARD', ''].join('\r\n');
@@ -207,6 +208,29 @@ var site = {
   });
   $('cite').addEventListener('click', function () { copy('Ananya Patel G P, "Layer-Wise Differential Privacy for Federated Intrusion Detection in Heterogeneous IoT Networks," presented at the International Conference on Computing, Communication and Mobile Networks (ICCMN 2026), 23-24 October 2026.', 'Paper details copied'); });
   var clock = $('now'); function tell() { clock.textContent = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(new Date()).toUpperCase(); } tell(); setInterval(tell, 10000);
+
+  /* ---------- Numbers that count up once, and the results of the AgroMist paper ---------- */
+  if (!site.still) new IntersectionObserver(function (es, o) {
+    if (!es[0].isIntersecting) return; o.disconnect(); var t0 = performance.now(), l = all('.nums b');
+    (function up(t) { var k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3); l.forEach(function (b) { b.textContent = Math.round(b.dataset.to * e); }); if (k < 1) requestAnimationFrame(up); })(t0);
+  }, { threshold: 0.4 }).observe(doc.querySelector('.nums'));
+  (function () {
+    /* right, wrongly given this name, not found: from Table I of the paper */
+    var leaf = [['Healthy', 40, 32, 0], ['Virus', 38, 2, 1], ['Shot hole', 35, 0, 5], ['Leaf rust', 33, 1, 7], ['Leaf curl', 31, 0, 9], ['Powdery mildew', 27, 0, 13]], modes = all('#metric button'), ul = $('bars'), pct = function (v) { return (Math.round(v * 1000) / 10) + '%'; };
+    leaf.forEach(function (r) { var li = make('li', '', '', ul); li.tabIndex = 0; make('span', '', r[0], li); make('s', '', '', make('i', '', '', li)); make('b', '', '', li); });
+    var t = '<table><thead><tr><th>Leaf</th><th>Photos</th><th>Found</th><th>Missed</th><th>Wrongly given this name</th></tr></thead><tbody>'; leaf.forEach(function (r) { t += '<tr><th>' + r[0] + '</th><td>' + (r[1] + r[3]) + '</td><td>' + r[1] + '</td><td>' + r[3] + '</td><td>' + r[2] + '</td></tr>'; }); $('resT').innerHTML = t + '</tbody></table>';
+    function show(m) {
+      press(modes, m); ul.hidden = m === 2; $('resT').hidden = m !== 2;
+      $('metricSay').textContent = ['Of all the photos of each kind, how many did the model find? It never missed a healthy leaf.', 'When the model names a kind, how often is it right? Faint disease is sometimes called healthy, so that bar is the lowest.', 'The same results as counts of photos.'][m];
+      if (m < 2) leaf.forEach(function (r, i) { var li = ul.children[i], v = m ? r[1] / (r[1] + r[2]) : r[1] / (r[1] + r[3]); li.style.setProperty('--v', v); li.lastChild.textContent = pct(v); li.dataset.tip = m ? r[1] + ' of the ' + (r[1] + r[2]) + ' photos it called ' + r[0].toLowerCase() + ' were right' : r[1] + ' of ' + (r[1] + r[3]) + ' ' + r[0].toLowerCase() + ' photos were found'; });
+    }
+    modes.forEach(function (b, i) { b.addEventListener('click', function () { show(i); }); }); show(0);
+  })();
+
+  /* ---------- Works without a connection, and can be installed ---------- */
+  if ('serviceWorker' in navigator && (location.hostname === 'ananya-patel-gp.github.io' || /[?&]offline/.test(location.search))) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }, 2500); });
+  var ask = null; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; $('appBox').hidden = false; }); addEventListener('appinstalled', function () { $('appBox').hidden = true; toast('Installed'); });
+  $('app').addEventListener('click', function () { if (ask) { ask.prompt(); ask = null; $('appBox').hidden = true; } });
 
   /* ---------- Skills ---------- */
   var forms = {}, chips = all('.cat [data-skill]'); all('template[data-for]').forEach(function (t) { forms[t.dataset.for] = t; });
@@ -264,9 +288,14 @@ var site = {
     ['Where did she study?', 'M.Tech in Data Engineering at GM University with 9.4 CGPA, and B.E. in Information Science and Engineering at GM Institute of Technology.', 'journey', 'study studied education degree mtech btech be cgpa college school puc qualification university marks'],
     ['Which certificates does she have?', 'Nine can be opened here, including ICCMN 2026, IGNITRON 2K26, two AICTE ATAL programs, NPTEL Edge Computing and Google Cloud Arcade.', 'certificates', 'certificate certificates certification course nptel atal aicte google cloud training award'],
     ['How do I contact her?', 'Message her on LinkedIn at linkedin.com/in/ananya-patel-gp. “Leave a message” writes the message for you.', 'contact', 'contact email phone message reach linkedin connect talk mail number'],
-    ['What can students use here?', 'Interview practice with a timer, a quiz on each course, a placement checklist and a subnet calculator.', 'live', 'student students tool tools quiz interview practice prepare preparation checklist resume subnet calculator ip mcq test revision'],
-    ['Are there demos to try?', 'Four: how packets are routed, how noise protects a device, how a stream keeps moving and how text becomes a signal.', 'live', 'demo demos lab try play routing route path dijkstra noise stream signal bits binary manchester'],
-    ['Which faculty programs has she attended?', 'Agentic AI Foundations at KLE Technological University, 7 to 12 December 2026, and Empowering Educators, on AI for teaching and research, 8 to 13 December 2025.', 'events', 'fdp faculty development program programs workshop aicte atal agentic ai kle vidya vikas'],
+    ['What can students use here?', 'A study guide and a quiz for each course, a resume builder, timed aptitude tests, real Python and SQL practice, and interview and group discussion practice.', 'students', 'student students tool tools quiz interview practice practise prepare checklist resume cv sql python code coding aptitude subnet calculator ip mcq test revision cgpa notes guide'],
+    ['Are there demos to try?', 'Yes, eight from research and student projects: learning together, privacy, field spraying, ransomware warning, streaming, code comparison, blue-green release and traffic signals.', 'live', 'demo demos lab try play noise stream traffic signal release spray robot ransomware similarity compare federated'],
+    ['How do I prepare for placements?', 'Start with the plan for your year. Then use the resume builder, aptitude practice, Python and SQL tasks, and interview practice.', 'students', 'prepare preparation plan roadmap year first second third final job career aptitude resume coding group discussion fresher'],
+    ['What are her research interests?', 'Big data analytics, machine learning, privacy for connected devices and intrusion detection.', 'about', 'interest interests area areas big data analytics topic'],
+    ['How good is the AgroMist robot?', 'In the published paper it named 85.36% of 239 test photos correctly. Asking three frames to agree cut false sprays from 29 to 1 in 100 runs, and it stopped for 20 of 20 obstacles.', 'research', 'agromist robot result results accuracy spray farming yolo test performance'],
+    ['Has she won any awards?', 'Second prize in the “Minds On, Hands On” science exhibition for National Science Day at GMIT in 2021. She was also Sports Coordinator for Forum Exotic in 2022.', 'leadership', 'award awards prize won achievement achievements sports exhibition'],
+    ['Where is her official profile?', 'On the ISE department website of GM University, and on Vidwan, the national database of experts. Both links are in the contact section.', 'contact', 'official profile vidwan irins scholar orcid website faculty page'],
+    ['Which faculty programs has she attended?', 'Agentic AI Foundations at KLE Technological University, 7 to 12 December 2026, and Empowering Educators, on AI for teaching and research, 8 to 13 December 2025. She also coordinated an AICTE ATAL program at GMIT in 2024.', 'events', 'fdp faculty development program programs workshop aicte atal agentic ai kle vidya vikas'],
     ['Has she organised any events?', 'She was Faculty Coordinator of Engineer’s Eye at IGNITRON 2K26, the national-level tech fest of GM University, from 3 to 5 December 2026.', 'leadership', 'event events organise organised organize coordinator fest ignitron engineer eye club gdsc'],
     ['How do I save her contact?', '“Digital card” has a code to scan and a button that saves her details to your phone.', 'contact', 'save card vcard qr scan share link']
   ], dull = /^(is|the|she|her|does|do|what|how|can|are|has|in|of|to|me|my|you|your|did|an|and|for|where|which|about|tell|any|have|with|at|on|it|please|ananya)$/;
@@ -274,7 +303,7 @@ var site = {
     var ws = text.toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1 && !dull.test(w); }); if (!ws.length) return [];
     return list.map(function (f) { var hay = (f[0] + ' ' + f[1] + ' ' + f[3]).toLowerCase(), keys = f[3].split(' '), s = 0; ws.forEach(function (w) { if (keys.indexOf(w) >= 0 || keys.indexOf(w.replace(/s$/, '')) >= 0) s += 3; else if (w.length > 2 && hay.indexOf(w) >= 0) s += 1; if (w.length > 2 && f[0].toLowerCase().indexOf(w) >= 0) s += 3; }); return [s, f]; }).filter(function (h) { return h[0]; }).sort(function (a, b) { return b[0] - a[0]; });
   }
-  var places = { teaching: 'Teaching', journey: 'Journey', research: 'Research', leadership: 'Leadership', live: 'Projects', skills: 'Skills', certificates: 'Certificates', contact: 'Contact', events: 'Events', guided: 'Guided projects' };
+  var places = { teaching: 'Teaching', journey: 'Journey', research: 'Research', leadership: 'Leadership', live: 'Projects', skills: 'Skills', certificates: 'Certificates', contact: 'Contact', events: 'Events', guided: 'Guided projects', students: 'Students', about: 'About', news: 'Latest' };
   var notes = [
     ['Company', 'Hello Ananya,\n\nWe would like to offer internships or jobs to Information Science and Engineering students at GM University. Could we talk about dates, roles and eligibility?\n\nName:\nCompany:'],
     ['Student', 'Hello Ananya,\n\nI am a student in the department and would like guidance on internships and placements. When would be a good time to talk?\n\nName:\nSemester:'],
@@ -335,11 +364,13 @@ var site = {
     ['Actions', 'copy', 'Copy paper details', 'For a reference list', 'cite citation paper reference', function () { $('cite').click(); }], ['Actions', 'address-card', 'Save my contact', 'Downloads a contact card', 'save contact vcard phone', acts.save],
     ['Actions', 'share-nodes', 'Share this profile', 'Sends or copies the link', 'share link copy', acts.share], ['Actions', 'qrcode', 'Digital card', 'Scan to open on a phone', 'qr code card scan', acts.qr]
   ];
-  [['about', 'About', 'building-columns', 'who profile bio'], ['skills', 'Skills', 'layer-group', 'skill technology'], ['research', 'Research', 'flask', 'paper iccmn privacy federated conference'], ['teaching', 'Teaching', 'chalkboard-user', 'course courses class oop sdm fcn web'], ['stories', 'Ideas in motion', 'expand', 'film video 3d picture'], ['guided', 'Guided projects', 'robot', 'mentor student agromist project'], ['leadership', 'Leadership', 'briefcase', 'placement internship coordinator hire'], ['events', 'Events', 'calendar-check', 'conference fdp program'], ['certificates', 'Certificates', 'award', 'certificate nptel atal google'], ['live', 'Projects', 'laptop-code', 'project quickbasket demo'], ['journey', 'Journey', 'graduation-cap', 'experience education study work'], ['contact', 'Contact', 'comment-dots', 'linkedin github']].forEach(function (s) { things.push(['Sections', s[2], s[1], 'Go to this part of the page', s[3], function () { go(s[0]); }]); });
+  [['about', 'About', 'building-columns', 'who profile bio'], ['skills', 'Skills', 'layer-group', 'skill technology'], ['research', 'Research', 'flask', 'paper iccmn privacy federated conference'], ['teaching', 'Teaching', 'chalkboard-user', 'course courses class oop sdm fcn web'], ['stories', 'Ideas in motion', 'expand', 'film video 3d picture'], ['guided', 'Guided projects', 'robot', 'mentor student agromist project'], ['students', 'Students', 'user-graduate', 'placement plan year resume aptitude practice link'], ['news', 'Latest', 'calendar-check', 'news new update recent'], ['leadership', 'Leadership', 'briefcase', 'placement internship coordinator hire'], ['events', 'Events', 'calendar-check', 'conference fdp program'], ['certificates', 'Certificates', 'award', 'certificate nptel atal google'], ['live', 'Projects', 'laptop-code', 'project quickbasket demo'], ['journey', 'Journey', 'graduation-cap', 'experience education study work'], ['contact', 'Contact', 'comment-dots', 'linkedin github']].forEach(function (s) { things.push(['Sections', s[2], s[1], 'Go to this part of the page', s[3], function () { go(s[0]); }]); });
   all('.tool[data-tool]').forEach(function (b) { things.push(['Tools', b.querySelector('b use').getAttribute('href').slice(3), b.querySelector('b').textContent, b.querySelector('span').textContent, b.querySelector('small').textContent + ' tool demo student', function () { site.tool(b.dataset.tool); }]); });
+  ['Object-Oriented Programming', 'Software Development Methodology', 'Computer Networks', 'Web Development'].forEach(function (c, i) { things.push(['Study guides', 'book-open', c, 'Six topics with examples and questions', 'study guide notes course learn topic', function () { site.tool('guide', i); }]); });
   facts.forEach(function (f) { things.push(['Answers', 'circle-question', f[0], f[1], f[3], function () { go(f[2]); }]); });
+  var only = '';
   function list() {
-    var v = q.value.trim(), found = v ? rank(v, things.map(function (t) { return [t[2], t[3], t, t[4]]; })).slice(0, 9).map(function (r) { return r[1][2]; }) : things.slice(0, 22), grp = ''; hits.textContent = ''; rows = []; pick = 0;
+    var pool = only ? things.filter(function (t) { return t[0] === only; }) : things, v = q.value.trim(), found = v ? rank(v, pool.map(function (t) { return [t[2], t[3], t, t[4]]; })).slice(0, 9).map(function (r) { return r[1][2]; }) : only ? pool : things.slice(0, 24), grp = ''; hits.textContent = ''; rows = []; pick = 0;
     if (!found.length) { make('li', 'grp', 'Nothing found. Try “courses”, “paper” or “placements”.', hits); return; }
     found.forEach(function (t, i) {
       if (!v && t[0] !== grp) { grp = t[0]; make('li', 'grp', grp, hits).setAttribute('role', 'presentation'); }
@@ -348,12 +379,12 @@ var site = {
     }); mark();
   }
   function mark(move) { rows.forEach(function (r, i) { r.setAttribute('aria-selected', i === pick); }); q.setAttribute('aria-activedescendant', 'hit' + pick); if (move && rows[pick]) rows[pick].scrollIntoView({ block: 'nearest' }); }
-  function search() { q.value = ''; list(); open(find); q.focus(); hits.scrollTop = 0; }
+  function search(kind) { only = typeof kind === 'string' ? kind : ''; q.placeholder = only ? 'Search the tools' : 'Search courses, research, tools and actions'; q.value = ''; list(); open(find); q.focus(); hits.scrollTop = 0; }
   $('findBtn').addEventListener('click', search); q.addEventListener('input', list);
   q.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (rows.length) { pick = (pick + (e.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length; mark(true); } } else if (e.key === 'Enter') { e.preventDefault(); if (rows[pick]) rows[pick].click(); } });
 
   /* ---------- Tour ---------- */
-  var script = [['about', 'I am an Assistant Professor in Information Science and Engineering at GM University, Davanagere.'], ['research', 'My research keeps devices private while they learn together. I presented it at ICCMN 2026.'], ['teaching', 'I teach object-oriented programming, software development methodology, computer networks and web development.'], ['leadership', 'I coordinate internships and placements for the department.'], ['live', 'QuickBasket is my grocery delivery project. Try to buy the last litre of milk.'], ['journey', 'This is my journey, from high school to an M.Tech, two internships and teaching.'], ['contact', 'To reach me, leave a message here and send it on LinkedIn.']];
+  var script = [['about', 'I am an Assistant Professor in Information Science and Engineering at GM University, Davanagere.'], ['research', 'My research keeps devices private while they learn together. I presented it at ICCMN 2026.'], ['teaching', 'I teach object-oriented programming, software development methodology, computer networks and web development.'], ['students', 'For students there is a plan for each year, with tools to practise resumes, aptitude, Python and SQL.'], ['leadership', 'I coordinate internships and placements for the department.'], ['live', 'QuickBasket is my grocery delivery project. Try to buy the last litre of milk.'], ['journey', 'This is my journey, from high school to an M.Tech, two internships and teaching.'], ['contact', 'To reach me, leave a message here and send it on LinkedIn.']];
   var step = -1, timer = 0, aloud = false, moving = 0;
   function label() { $('voice').textContent = aloud ? 'Voice off' : 'Voice on'; }
   function endTour() { clearTimeout(timer); if (step >= 0) site.hush(); step = -1; $('tour').hidden = true; } site.quiet = endTour;
