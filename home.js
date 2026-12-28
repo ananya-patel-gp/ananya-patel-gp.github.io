@@ -24,7 +24,7 @@ var site = {
   var net = navigator.connection || {}, saver = !!net.saveData || /2g/.test(net.effectiveType || ''), rolling = !site.still && !saver, covered = false;
   var act = $('act'), spin = $('spin'), films = all('video[data-film]').concat(act);
   function saree() { return root.dataset.look === 'saree'; }
-  function src(v) { return v === act ? 'film-' + (saree() ? 'her-' : 'pro-') + theme() + '.mp4?2' : 'film-' + v.dataset.film + '.mp4'; }
+  function src(v) { return v === act ? 'film-' + (saree() ? 'her-' : 'pro-') + theme() + '.mp4?3' : 'film-' + v.dataset.film + '.mp4'; }
   function play(v) { var p = v.play(); if (p) p.catch(function () {}); }
   function roll(v) {
     if (rolling && !covered && v.seen && !(v === act && turning)) { if (!v.src) v.src = src(v); play(v); } else if (!v.paused) v.pause();
@@ -41,7 +41,7 @@ var site = {
   /* ---------- Turn her round: a film of one full turn, moved by the drag ---------- */
   var her = $('her'), turning = false, hold = false, angle = 0, speed = 0, at = 0, now = -1, want = -1, ready = false, last = 0, loop = 0, rest = 0;
   function fetchTurn() {
-    var t = (saree() ? 'turn-' : 'proturn-') + theme(), url = 'film-' + t + '.mp4?2'; if (spin.dataset.t === t) return; spin.dataset.t = t; ready = false; now = -1; spin.preload = 'auto';
+    var t = (saree() ? 'turn-' : 'proturn-') + theme(), url = 'film-' + t + '.mp4?3'; if (spin.dataset.t === t) return; spin.dataset.t = t; ready = false; now = -1; spin.preload = 'auto';
     /* the whole film is fetched first, so that every angle is at hand while dragging */
     fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return URL.createObjectURL(b); }).catch(function () { return url; }).then(function (u) { if (spin.dataset.t === t) { spin.src = u; spin.load(); } });
   }
@@ -74,7 +74,7 @@ var site = {
   }
   /* the right picture and film for the look and the light */
   function dress(when) {
-    $('still').src = 'film-' + (saree() ? 'her-' : 'pro-') + theme() + '.webp'; act.classList.remove('on'); if (turning) home();
+    $('still').src = 'film-' + (saree() ? 'her-' : 'pro-') + theme() + '.webp?3'; act.classList.remove('on'); if (turning) home();
     if (act.src) { act.src = src(act); act.addEventListener('loadedmetadata', function () { act.currentTime = when; }, { once: true }); roll(act); }
   }
   function lookName() { $('lookBtn').querySelector('span').textContent = saree() ? 'Formal look' : 'Saree look'; }
