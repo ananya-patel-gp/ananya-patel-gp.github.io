@@ -7,6 +7,10 @@ Font Awesome Free 6 icons by Fonticons, Inc., CC BY 4.0, https://fontawesome.com
 Fruit and vegetable photos in the grocery app: Fruits-360 by Mihai Oltean, CC BY-SA 4.0, https://github.com/fruits-360 (cut out and arranged for this page; the arranged pictures carry the same licence, https://creativecommons.org/licenses/by-sa/4.0/)
 Map of Davanagere in the grocery app: (c) OpenStreetMap contributors, Open Database License, https://www.openstreetmap.org/copyright
 
+Leaf photos in the AgroMist demo: PlantVillage, D. P. Hughes and M. Salathe, "An open access repository of images on plant health to enable the development of mobile disease diagnostics", 2015, CC BY-SA 3.0, https://github.com/spMohanty/PlantVillage-Dataset (made smaller for this page; the pictures carry the same licence, https://creativecommons.org/licenses/by-sa/3.0/)
+Network traffic in the attack detection demo: RT-IoT2022, B. S. Sharmila and Rohini Nagapadma, NIE Mysuru, CC BY 4.0, https://doi.org/10.24432/C5P338 (6,088 records, with 20 of the columns, scaled)
+Electricity market in the concept drift demo: Elec2, M. Harries, "Splice-2 comparative evaluation: electricity pricing", University of New South Wales, 1999 (the first 6,000 records)
+
 ==================== Skulpt ====================
 Copyright (c) 2009-2016 Scott Graham and contributors to the Skulpt Project
 

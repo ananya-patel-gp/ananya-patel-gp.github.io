@@ -1,5 +1,5 @@
 /* QuickBasket on this page: white and indigo, as in the real app, in both themes */
-#qb{--in:#4f46e5;--tx:#0f172a;--sb:#5b687c;--ln:#e2e8f0;--bk:#f6f8fc;--rd:#d92d20;--gn:#067647;--am:#93520a;color:var(--tx);font:400 14px/1.45 Inter,sans-serif;margin:26px 0 20px}
+#qb{color-scheme:light;--in:#4f46e5;--tx:#0f172a;--sb:#5b687c;--ln:#e2e8f0;--bk:#f6f8fc;--rd:#d92d20;--gn:#067647;--am:#93520a;color:var(--tx);font:400 14px/1.45 Inter,sans-serif;margin:26px 0 20px}
 #qb button{color:inherit}#qb h4{font-family:Inter,sans-serif;letter-spacing:0;text-wrap:wrap}#qb em{color:var(--in);font-style:normal}#qb .i{vertical-align:-.12em}#qb :focus-visible{outline:2px solid var(--in);outline-offset:2px}
 .qb-tabs{display:none!important}.qb-stage{display:grid;grid-template-columns:344px minmax(0,1fr);gap:26px;align-items:stretch}
 /* the phone */

@@ -1,4 +1,4 @@
-/* The tool window. Eight tools live here, and the larger ones are fetched when they are first opened. Every tool stops when the window closes. */
+/* The tool window. Six tools live here, and the larger ones are fetched when they are first opened. Every tool stops when the window closes. */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var all = function (s) { return [].slice.call(document.querySelectorAll(s)); };
@@ -6,11 +6,11 @@
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function make(tag, text, into) { var o = document.createElement(tag); if (text) o.textContent = text; into.appendChild(o); return o; }
   var box = $('tool'), ready = {}, now = '', frame = 0, then = 0;
-  var names = { interview: 'Interview practice', quiz: 'Quiz', ready: 'Placement checklist', subnet: 'Subnet calculator', route: 'How packets find a path', noise: 'How noise protects a device', queue: 'How a stream keeps moving', signal: 'How text becomes a signal',
+  var names = { interview: 'Interview practice', quiz: 'Quiz', ready: 'Placement checklist', subnet: 'Subnet calculator', route: 'How packets find a path', signal: 'How text becomes a signal',
     resume: 'Resume builder', aptitude: 'Aptitude practice', python: 'Python practice', sql: 'SQL practice', cgpa: 'CGPA calculator', discuss: 'Group discussion practice',
     guide: 'Study guide', uml: 'Class diagram maker', board: 'Sprint board', packet: 'Packet builder', web: 'Web page editor',
-    train: 'Learning together', spray: 'Spray only the sick plants', entropy: 'Catching ransomware early', inside: 'Inside the project' };
-  var parts = { students: ['resume', 'aptitude', 'python', 'sql', 'cgpa', 'discuss'], courses: ['guide', 'uml', 'board', 'packet', 'web'], demos: ['train', 'spray', 'entropy', 'inside'] }, asked = {};
+    drift: 'A model that keeps up with change', train: 'Attack detection without sharing data', spray: 'AgroMist robot dashboard', entropy: 'Ransomware early warning', inside: 'Inside the project' };
+  var parts = { students: ['resume', 'aptitude', 'python', 'sql', 'cgpa', 'discuss'], courses: ['guide', 'uml', 'board', 'packet', 'web'], demos: ['drift', 'train', 'spray', 'entropy', 'inside'] }, asked = {};
   function open(kit, arg) {
     if (!names[kit]) return; if (!kits[kit]) return bring(kit, arg);
     if (box.open && now !== kit && ready[now] && ready[now].stop) ready[now].stop();
@@ -23,7 +23,7 @@
   function get(make, n) { return new Promise(function (ok, no) { var x = make(); x.onload = ok; x.onerror = function () { x.remove(); if (n > 2) no(); else setTimeout(function () { get(make, n + 1).then(ok, no); }, 900 * n); }; document.head.appendChild(x); }); }
   function part(k, make) { if (!asked[k]) { asked[k] = get(make, 1); asked[k].catch(function () { asked[k] = 0; }); } return asked[k]; }
   function fetchPart(p) {
-    return Promise.all([part('look', function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'kits.css?14'; return l; }), part(p, function () { var j = document.createElement('script'); j.src = 'kits-' + p + '.js?14'; return j; })]);
+    return Promise.all([part('look', function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'kits.css?17'; return l; }), part(p, function () { var j = document.createElement('script'); j.src = 'kits-' + p + '.js?17'; return j; })]);
   }
   function bring(kit, arg) {
     var p = Object.keys(parts).filter(function (k) { return parts[k].indexOf(kit) >= 0; })[0]; box.classList.add('wait');
@@ -167,44 +167,6 @@
     return { tick: function (dt) {
       if (!path.length) return; along = (along + dt * (site.still ? 0 : 0.8)) % path.length; var k = Math.max(0, Math.min(path.length - 2, Math.floor(along))), f = Math.min(1, along - k), a = spots[path[k]], b = spots[path[k + 1]];
       ball.setAttribute('transform', 'translate(' + (a[0] + (b[0] - a[0]) * f) + ' ' + (a[1] + (b[1] - a[1]) * f) + ')');
-    } };
-  },
-  /* ---------- Privacy: a separate amount of noise for each model layer ---------- */
-  noise: function () {
-    var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; } function gauss() { return Math.sqrt(-2 * Math.log(rnd())) * Math.cos(6.28318 * rnd()); }
-    var N = 30, rows = [0, 1, 2].map(function () { var r = { v: [], z: [] }; for (var i = 0; i < N; i++) { r.v.push(34 + rnd() * 32); r.z.push(gauss()); } return r; }), dp = $('dp').getContext('2d');
-    function mean(a) { return a.reduce(function (s, x) { return s + x; }, 0) / a.length; }
-    function draw() {
-      dp.clearRect(0, 0, 1200, 560);
-      rows.forEach(function (r, k) {
-        var s = $('n' + k).value * 0.2, base = 180 + k * 185, m0 = mean(r.v), noisy = r.v.map(function (v, i) { return v + r.z[i] * s; }), m = mean(noisy);
-        noisy.forEach(function (v, i) { var h = Math.max(2, Math.min(100, v)) * 1.6; dp.globalAlpha = 0.9; dp.fillStyle = '#4f7df3'; dp.fillRect(i * 40 + 4, base - h, 30, h); if (s) { dp.globalAlpha = 0.85; dp.fillStyle = '#e7eef8'; dp.fillRect(i * 40, base - r.v[i] * 1.6 - 2, 38, 4); } });
-        dp.globalAlpha = 1; dp.fillStyle = '#38bdf8'; dp.fillRect(0, base - m * 1.6 - 4, 1200, 7); $('o' + k).textContent = 'moved ' + Math.abs(m - m0).toFixed(1);
-      });
-    }
-    [0, 1, 2].forEach(function (k) { $('n' + k).addEventListener('input', draw); }); draw();
-  },
-  /* ---------- Streaming: orders keyed to partitions, workers that can stop ---------- */
-  queue: function () {
-    var kc = $('kafka').getContext('2d'), workers = [true, true, true], orders = [], made = 0, done = 0, clock = [0, 0, 0], turn = [0, 0, 0], shown = '';
-    function owner(p) { for (var i = 0; i < 3; i++) if (workers[(p + i) % 3]) return (p + i) % 3; return -1; }
-    function order(delay) { orders.push({ p: (made * 7 + (made % 5)) % 3, x: -60 - (delay || 0), id: ++made }); }
-    $('one').addEventListener('click', function () { order(); }); $('rush').addEventListener('click', function () { for (var i = 0; i < 24; i++) order(i * 45); });
-    all('[data-k]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.dataset.k; workers[i] = !workers[i]; b.setAttribute('aria-pressed', workers[i]); b.textContent = 'Worker ' + (i + 1) + (workers[i] ? ' on' : ' off'); }); });
-    function shape(x, y, w, h) { kc.beginPath(); if (kc.roundRect) kc.roundRect(x, y, w, h, 12); else kc.rect(x, y, w, h); }
-    for (var i = 0; i < 5; i++) order(i * 90);
-    return { tick: function (dt) {
-      var y = [90, 240, 390], lanes = [[], [], []]; kc.clearRect(0, 0, 1200, 480); kc.font = '600 26px Inter, Arial'; kc.textBaseline = 'middle'; kc.textAlign = 'center'; orders.forEach(function (o) { lanes[o.p].push(o); });
-      lanes.forEach(function (q, p) {
-        kc.fillStyle = '#16234a'; shape(150, y[p] - 42, 760, 84); kc.fill(); var w = owner(p);
-        if (w >= 0) { kc.strokeStyle = '#38bdf8'; kc.lineWidth = 4; kc.beginPath(); kc.moveTo(912, y[p]); kc.bezierCurveTo(970, y[p], 970, y[w], 1028, y[w]); kc.stroke(); }
-        q.forEach(function (o, i) { o.x = Math.min(850 - i * 62, o.x + dt * (site.still ? 2400 : 620)); if (o.x < -40) return; kc.fillStyle = '#a78bfa'; shape(o.x - 26, y[p] - 26, 52, 52); kc.fill(); kc.fillStyle = '#0b1026'; kc.fillText(o.id, o.x, y[p] + 2); });
-      });
-      for (var w = 0; w < 3; w++) {
-        kc.globalAlpha = workers[w] ? 1 : 0.4; kc.strokeStyle = '#38bdf8'; kc.lineWidth = 3; kc.fillStyle = '#0f1a38'; shape(1030, y[w] - 42, 156, 84); kc.fill(); kc.stroke(); kc.fillStyle = '#e7eef8'; kc.fillText(workers[w] ? 'Worker ' + (w + 1) : 'Off', 1108, y[w] + 2); kc.globalAlpha = 1; clock[w] += dt;
-        if (workers[w] && clock[w] > 0.7) for (var t = 0; t < 3; t++) { var p = (turn[w] + t) % 3, first = lanes[p][0]; if (owner(p) === w && first && first.x > 840) { orders.splice(orders.indexOf(first), 1); done++; clock[w] = 0; turn[w] = p + 1; break; } }
-      }
-      kc.fillStyle = '#9aa8bd'; kc.fillText('Orders', 66, 240); var s = 'Placed ' + made + ', delivered ' + done + ', waiting ' + (made - done) + (workers.indexOf(true) < 0 ? '. Every worker is off, so the orders wait safely.' : ''); if (s !== shown) { shown = s; $('kout').textContent = s; }
     } };
   },
   /* ---------- Signal: letters to bits to Manchester code ---------- */
