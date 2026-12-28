@@ -9,8 +9,8 @@
   var names = { interview: 'Interview practice', quiz: 'Quiz', ready: 'Placement checklist', subnet: 'Subnet calculator', route: 'How packets find a path', noise: 'How noise protects a device', queue: 'How a stream keeps moving', signal: 'How text becomes a signal',
     resume: 'Resume builder', aptitude: 'Aptitude practice', python: 'Python practice', sql: 'SQL practice', cgpa: 'CGPA calculator', discuss: 'Group discussion practice',
     guide: 'Study guide', uml: 'Class diagram maker', board: 'Sprint board', packet: 'Packet builder', web: 'Web page editor',
-    train: 'Learning together', spray: 'Spray only the sick plants', entropy: 'Catching ransomware early', similar: 'Code comparison', release: 'A release with no downtime', lights: 'Smarter traffic signals', inside: 'Inside the project' };
-  var parts = { students: ['resume', 'aptitude', 'python', 'sql', 'cgpa', 'discuss'], courses: ['guide', 'uml', 'board', 'packet', 'web'], demos: ['train', 'spray', 'entropy', 'similar', 'release', 'lights', 'inside'] }, asked = {};
+    train: 'Learning together', spray: 'Spray only the sick plants', entropy: 'Catching ransomware early', inside: 'Inside the project' };
+  var parts = { students: ['resume', 'aptitude', 'python', 'sql', 'cgpa', 'discuss'], courses: ['guide', 'uml', 'board', 'packet', 'web'], demos: ['train', 'spray', 'entropy', 'inside'] }, asked = {};
   function open(kit, arg) {
     if (!names[kit]) return; if (!kits[kit]) return bring(kit, arg);
     if (box.open && now !== kit && ready[now] && ready[now].stop) ready[now].stop();

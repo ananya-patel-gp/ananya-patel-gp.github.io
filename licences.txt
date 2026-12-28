@@ -4,6 +4,8 @@ Skulpt 1.2.0 (py-core.js, py-lib.js), Python in the browser, https://skulpt.org
 sql.js 1.17.0 (sql-core.js, sql-core.wasm), SQLite in the browser, https://sql.js.org
 Inter and Poppins fonts, SIL Open Font License 1.1, https://openfontlicense.org
 Font Awesome Free 6 icons by Fonticons, Inc., CC BY 4.0, https://fontawesome.com/license/free
+Fruit and vegetable photos in the grocery app: Fruits-360 by Mihai Oltean, CC BY-SA 4.0, https://github.com/fruits-360 (cut out and arranged for this page; the arranged pictures carry the same licence, https://creativecommons.org/licenses/by-sa/4.0/)
+Map of Davanagere in the grocery app: (c) OpenStreetMap contributors, Open Database License, https://www.openstreetmap.org/copyright
 
 ==================== Skulpt ====================
 Copyright (c) 2009-2016 Scott Graham and contributors to the Skulpt Project
