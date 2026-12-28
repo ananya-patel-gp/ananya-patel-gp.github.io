@@ -23,7 +23,8 @@ var site = {
   /* ---------- Films: loaded when close, played only while on screen ---------- */
   var net = navigator.connection || {}, saver = !!net.saveData || /2g/.test(net.effectiveType || ''), rolling = !site.still && !saver, covered = false;
   var act = $('act'), spin = $('spin'), films = all('video[data-film]').concat(act);
-  function src(v) { return 'film-' + (v === act ? 'her-' + theme() : v.dataset.film) + '.mp4'; }
+  function saree() { return root.dataset.look === 'saree'; }
+  function src(v) { return v === act ? 'film-' + (saree() ? 'her-' : 'pro-') + theme() + '.mp4?2' : 'film-' + v.dataset.film + '.mp4'; }
   function play(v) { var p = v.play(); if (p) p.catch(function () {}); }
   function roll(v) {
     if (rolling && !covered && v.seen && !(v === act && turning)) { if (!v.src) v.src = src(v); play(v); } else if (!v.paused) v.pause();
@@ -40,7 +41,7 @@ var site = {
   /* ---------- Turn her round: a film of one full turn, moved by the drag ---------- */
   var her = $('her'), turning = false, hold = false, angle = 0, speed = 0, at = 0, now = -1, want = -1, ready = false, last = 0, loop = 0, rest = 0;
   function fetchTurn() {
-    var t = theme(), url = 'film-turn-' + t + '.mp4'; if (spin.dataset.t === t) return; spin.dataset.t = t; ready = false; now = -1; spin.preload = 'auto';
+    var t = (saree() ? 'turn-' : 'proturn-') + theme(), url = 'film-' + t + '.mp4?2'; if (spin.dataset.t === t) return; spin.dataset.t = t; ready = false; now = -1; spin.preload = 'auto';
     /* the whole film is fetched first, so that every angle is at hand while dragging */
     fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return URL.createObjectURL(b); }).catch(function () { return url; }).then(function (u) { if (spin.dataset.t === t) { spin.src = u; spin.load(); } });
   }
@@ -63,15 +64,22 @@ var site = {
   her.addEventListener('pointerenter', function () { if (fine) fetchTurn(); });
   her.addEventListener('pointerdown', function (e) { if (e.button) return; hold = true; px = e.clientX; pt = e.timeStamp; speed = 0; her.setPointerCapture(e.pointerId); fetchTurn(); });
   her.addEventListener('pointermove', function (e) { if (!hold) return; var d = e.clientX - px; if (!turning && Math.abs(d) < 5) return; var gap = Math.max(8, e.timeStamp - pt); if (!turning) grab(); angle += d * 0.62; speed = speed * 0.6 + (d * 0.62 / gap * 1000) * 0.4; px = e.clientX; pt = e.timeStamp; });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { her.addEventListener(n, function () { if (hold) { hold = false; rest = performance.now(); if (site.still) speed = 0; } }); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { her.addEventListener(n, function () { if (hold) { hold = false; if (!turning && n === 'pointerup') hello(); rest = performance.now(); if (site.still) speed = 0; } }); });
   her.addEventListener('keydown', function (e) { var d = e.key === 'ArrowLeft' ? -22.5 : e.key === 'ArrowRight' ? 22.5 : 0; if (d) { e.preventDefault(); angle += d; speed = 0; rest = performance.now(); grab(); } });
 
   /* ---------- Light and dark ---------- */
   function paint(t) {
     root.dataset.theme = t; store('theme', t); doc.querySelector('meta[name=theme-color]').content = t === 'light' ? '#f4f7fe' : '#060d1b';
-    $('still').src = 'film-her-' + t + '.webp'; var when = act.currentTime || 0; act.classList.remove('on'); if (turning) home();
-    if (act.src) { act.src = src(act); act.addEventListener('loadedmetadata', function () { act.currentTime = when; }, { once: true }); roll(act); } wake();
+    dress(act.currentTime || 0); wake();
   }
+  /* the right picture and film for the look and the light */
+  function dress(when) {
+    $('still').src = 'film-' + (saree() ? 'her-' : 'pro-') + theme() + '.webp'; act.classList.remove('on'); if (turning) home();
+    if (act.src) { act.src = src(act); act.addEventListener('loadedmetadata', function () { act.currentTime = when; }, { once: true }); roll(act); }
+  }
+  function lookName() { $('lookBtn').querySelector('span').textContent = saree() ? 'Formal look' : 'Saree look'; }
+  function change() { if (saree()) delete root.dataset.look; else root.dataset.look = 'saree'; store('look', saree() ? 'saree' : 'formal'); lookName(); dress(0); }
+  $('lookBtn').addEventListener('click', change); lookName();
   function flip() {
     var t = theme() === 'light' ? 'dark' : 'light'; if (site.still || !doc.startViewTransition) return paint(t);
     var r = $('themeBtn').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -172,11 +180,10 @@ var site = {
   };
   site.hush = function () { if (window.speechSynthesis) speechSynthesis.cancel(); talking = false; };
   var hush = 0;
-  $('hiBtn').addEventListener('click', function () {
+  function hello() {
     var b = $('say'); clearTimeout(hush); b.hidden = true; void b.offsetWidth; b.hidden = false; if (turning) home(); else if (act.src) { try { act.currentTime = 0; } catch (e) {} roll(act); }
     if (window.speechSynthesis) site.speak('Namaste! Welcome to my page.'); hush = setTimeout(function () { b.hidden = true; }, 4800);
-  });
-
+  }
   /* ---------- Copying, saving, sharing ---------- */
   var tip = 0;
   function toast(t) { var o = $('toast'); clearTimeout(tip); o.hidden = true; void o.offsetWidth; var d = doc.querySelector('dialog[open]'); (d || doc.body).appendChild(o); o.textContent = t; o.hidden = false; tip = setTimeout(function () { o.hidden = true; }, 2400); }
@@ -252,7 +259,7 @@ var site = {
     ['Which student projects has she guided?', 'Nine are listed here. At GMIT: AGROMIST, a farming robot, and ransomware mitigation with machine learning. Seven at GM University, on intrusion detection, AI for health, DevOps, a smart campus, traffic lights, code similarity and a healthcare chatbot.', 'guided', 'guide guided guidance mentor mentoring student major mini final year agromist robot farming devops chatbot campus ransomware security traffic plagiarism project projects'],
     ['Can I hire students or offer internships?', 'Yes. Ananya is the Internship and Placement Coordinator for her department. Choose “Leave a message” and I will write one for you to send.', 'leadership', 'hire recruit recruiter intern placement placements company job offer campus drive hiring'],
     ['What has she built?', 'QuickBasket, a grocery delivery web app in Python and Flask. It uses events to keep stock correct, predict shortages and track deliveries.', 'live', 'project projects built build kafka sqlite app stock flask quickbasket code github streaming portfolio'],
-    ['Where has she interned?', 'At Swavik, online, as a Data Engineering Intern from 30 March to 30 June 2026, and at Technologics Global in Bengaluru from August to September 2023.', 'journey', 'internship internships interned swavik technologics experience industry company'],
+    ['Where has she interned?', 'At Swavik, online, as a Data Engineering Intern from 30 March to 30 June 2026, and at Technologics Global, also online, from August to September 2023.', 'journey', 'internship internships interned swavik technologics experience industry company'],
     ['What are her skills?', 'Data engineering, Python, machine learning, cloud and edge computing, web and software development, networking and object-oriented programming.', 'skills', 'skill skills python machine learning ml ai cloud edge data technology tool know'],
     ['Where did she study?', 'M.Tech in Data Engineering at GM University with 9.4 CGPA, and B.E. in Information Science and Engineering at GM Institute of Technology.', 'journey', 'study studied education degree mtech btech be cgpa college school puc qualification university marks'],
     ['Which certificates does she have?', 'Nine can be opened here, including ICCMN 2026, IGNITRON 2K26, two AICTE ATAL programs, NPTEL Edge Computing and Google Cloud Arcade.', 'certificates', 'certificate certificates certification course nptel atal aicte google cloud training award'],
@@ -311,11 +318,20 @@ var site = {
   $('cert').addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') cert(showing - 1); if (e.key === 'ArrowRight') cert(showing + 1); });
   $('allCerts').addEventListener('click', function () { var on = $('certs').classList.toggle('all'); this.setAttribute('aria-expanded', on); this.firstElementChild.textContent = on ? 'Show fewer' : 'View all ' + certs.length + ' certificates'; });
 
+  /* ---------- In your room: the phone's own camera view, on Android and iPhone ---------- */
+  (function () {
+    var ua = navigator.userAgent, droid = /Android/i.test(ua), ios = /iPhone|iPad|iPod/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1), a = $('roomGo'), f = URL_ + 'film-ar-ananya';
+    if (droid) a.href = 'intent://arvr.google.com/scene-viewer/1.2?file=' + encodeURIComponent(f + '.glb') + '&mode=ar_preferred&title=' + encodeURIComponent('Ananya Patel G P') + '#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(URL_) + ';end;';
+    if (ios) { a.rel = 'ar'; a.href = 'film-ar-ananya.usdz'; var t = a.textContent; a.textContent = ''; var i = make('img', '', '', a); i.src = 'film-icon.png'; i.alt = ''; i.width = i.height = 22; i.style.borderRadius = '6px'; make('span', '', t, a); }
+    $('roomPhone').hidden = !(droid || ios); $('roomDesk').hidden = droid || ios;
+    $('roomBtn').addEventListener('click', function () { open($('room')); }); if (/[?&]room/.test(location.search)) setTimeout(function () { open($('room')); }, 700);
+  })();
+
   /* ---------- Search ---------- */
   var find = $('find'), q = $('q'), hits = $('hits'), pick = 0, rows = [];
   var things = [
     ['Actions', 'comment-dots', 'Send me a message', 'Opens the chat', 'message contact chat write', function () { talk(); }], ['Actions', 'play', 'Take the tour', 'My avatar shows you around', 'tour guide start', function () { tour(); }],
-    ['Actions', 'moon', 'Switch light or dark', 'Shortcut: T', 'theme light dark mode colour color', flip], ['Actions', 'file-lines', 'Print my CV', 'Two pages, ready for print or PDF', 'cv resume print pdf download', acts.cv],
+    ['Actions', 'comment-dots', 'Say hello', 'My avatar greets you', 'hello hi namaste greet voice', function () { scrollTo(0, 0); hello(); }], ['Actions', 'moon', 'Switch light or dark', 'Shortcut: T', 'theme light dark mode colour color', flip], ['Actions', 'person-dress', 'Change the avatar’s look', 'Formal or saree', 'avatar look saree formal blazer dress', change], ['Actions', 'file-lines', 'Print my CV', 'Two pages, ready for print or PDF', 'cv resume print pdf download', acts.cv],
     ['Actions', 'copy', 'Copy paper details', 'For a reference list', 'cite citation paper reference', function () { $('cite').click(); }], ['Actions', 'address-card', 'Save my contact', 'Downloads a contact card', 'save contact vcard phone', acts.save],
     ['Actions', 'share-nodes', 'Share this profile', 'Sends or copies the link', 'share link copy', acts.share], ['Actions', 'qrcode', 'Digital card', 'Scan to open on a phone', 'qr code card scan', acts.qr]
   ];
@@ -323,7 +339,7 @@ var site = {
   all('.tool[data-tool]').forEach(function (b) { things.push(['Tools', b.querySelector('b use').getAttribute('href').slice(3), b.querySelector('b').textContent, b.querySelector('span').textContent, b.querySelector('small').textContent + ' tool demo student', function () { site.tool(b.dataset.tool); }]); });
   facts.forEach(function (f) { things.push(['Answers', 'circle-question', f[0], f[1], f[3], function () { go(f[2]); }]); });
   function list() {
-    var v = q.value.trim(), found = v ? rank(v, things.map(function (t) { return [t[2], t[3], t, t[4]]; })).slice(0, 9).map(function (r) { return r[1][2]; }) : things.slice(0, 19), grp = ''; hits.textContent = ''; rows = []; pick = 0;
+    var v = q.value.trim(), found = v ? rank(v, things.map(function (t) { return [t[2], t[3], t, t[4]]; })).slice(0, 9).map(function (r) { return r[1][2]; }) : things.slice(0, 22), grp = ''; hits.textContent = ''; rows = []; pick = 0;
     if (!found.length) { make('li', 'grp', 'Nothing found. Try “courses”, “paper” or “placements”.', hits); return; }
     found.forEach(function (t, i) {
       if (!v && t[0] !== grp) { grp = t[0]; make('li', 'grp', grp, hits).setAttribute('role', 'presentation'); }

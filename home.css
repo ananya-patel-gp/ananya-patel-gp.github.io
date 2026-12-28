@@ -46,7 +46,7 @@ header{position:fixed;inset:14px 0 auto;z-index:50}
 [data-theme=dark] #themeBtn .i:first-child,[data-theme=light] #themeBtn .i:last-child{display:none}
 
 /* her small picture: eight frames side by side */
-.face{--f:0;display:block;flex:none;background:url(film-face.webp) calc(var(--f)*100%/7) 0/800% 100%,linear-gradient(150deg,#38bdf8,#5b6cf0 50%,#a45cf0);border-radius:50%}
+.face{--f:0;display:block;flex:none;background:url(film-face2.webp) calc(var(--f)*100%/7) 0/800% 100%,linear-gradient(150deg,#38bdf8,#5b6cf0 50%,#a45cf0);border-radius:50%}
 
 /* hero */
 .hero{min-height:min(100svh,980px);display:grid;align-items:center;padding:96px 0 40px;position:relative}
