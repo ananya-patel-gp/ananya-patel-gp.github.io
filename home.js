@@ -20,28 +20,56 @@ var site = {
   function theme() { return root.dataset.theme; }
   if (window.speechSynthesis) speechSynthesis.getVoices();
 
+  /* ---------- Pictures: one that fails on a weak signal is asked for again, and never shows a broken mark ---------- */
+  var lost = [], waits = [1500, 4000, 8000, 15000, 30000, 60000];
+  function empty(i) { return /^data:/.test(i.src); }
+  function failed(i) {
+    if (!i.getAttribute('src') || empty(i)) return; i.real = i.src; i.tries = 0; if (lost.indexOf(i) < 0) lost.push(i);
+    i.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + (i.getAttribute('width') || 160) + '" height="' + (i.getAttribute('height') || 100) + '"/>'); later(i);
+  }
+  function drop(i) { var k = lost.indexOf(i); if (k >= 0) lost.splice(k, 1); clearTimeout(i.wait); }
+  function later(i) { clearTimeout(i.wait); if (i.tries < waits.length) i.wait = setTimeout(function () { fetchAgain(i); }, waits[i.tries++]); }
+  function fetchAgain(i) {
+    if (i.busy) return; if (!empty(i)) return drop(i);
+    var url = i.real, t = new Image(); i.busy = true;
+    t.onload = function () { i.busy = false; if (empty(i) && i.real === url) { drop(i); i.src = url; } else if (empty(i)) later(i); };
+    t.onerror = function () { i.busy = false; later(i); }; t.src = url;
+  }
+  function retryAll() { lost.slice().forEach(function (i) { i.tries = 0; fetchAgain(i); }); films.forEach(function (v) { if (v.error) { v.src = src(v); roll(v); } }); }
+  doc.addEventListener('error', function (e) { if (e.target.tagName === 'IMG') failed(e.target); }, true);
+  all('img').forEach(function (i) { if (i.complete && !i.naturalWidth) failed(i); });
+  addEventListener('online', retryAll);
+
   /* ---------- Films: loaded when close, played only while on screen ---------- */
-  var net = navigator.connection || {}, saver = !!net.saveData || /2g/.test(net.effectiveType || ''), rolling = !site.still && !saver, covered = false;
+  var net = navigator.connection || {}, saver = !!net.saveData || /2g/.test(net.effectiveType || ''), rolling = !site.still && !saver, covered = false, weak = false, begun = false, small = innerWidth < 700 ? '-s' : '';
+  /* how fast the page itself arrived, in KB a second; a browser may not say what kind of connection it has */
+  function pace() { var got = 0; performance.getEntriesByType('resource').concat(performance.getEntriesByType('navigation')).forEach(function (e) { got += e.transferSize || 0; }); return got < 1e5 ? 0 : got / performance.now(); }
   var act = $('act'), spin = $('spin'), films = all('video[data-film]').concat(act);
   function saree() { return root.dataset.look === 'saree'; }
-  function src(v) { return v === act ? 'film-' + (saree() ? 'her-' : 'pro-') + theme() + '.mp4?3' : 'film-' + v.dataset.film + '.mp4'; }
+  function src(v) { return v === act ? 'film-' + (saree() ? 'her-' : 'pro-') + theme() + small + '.mp4?3' : 'film-' + v.dataset.film + '.mp4'; }
   function play(v) { var p = v.play(); if (p) p.catch(function () {}); }
   function roll(v) {
-    if (rolling && !covered && v.seen && !(v === act && turning)) { if (!v.src) v.src = src(v); play(v); } else if (!v.paused) v.pause();
+    if (rolling && !covered && v.seen && !(v === act && turning)) { if (v.src) play(v); else if (v === act ? begun : true) bring(v); } else if (!v.paused) v.pause();
+  }
+  /* a film waits until its picture is there, and is left out on a weak signal */
+  function bring(v) {
+    var i = v === act ? $('still') : v.previousElementSibling; if (v.src || !rolling || (weak && v !== act)) return;
+    if (!i.complete || !i.naturalWidth || empty(i)) return i.addEventListener('load', function () { bring(v); }, { once: true });
+    v.preload = 'auto'; v.src = src(v); if (v.seen) roll(v);
   }
   films.forEach(function (v) { v.muted = true; v.addEventListener('playing', function () { if (!(v === act && turning)) v.classList.add('on'); }); });
-  var near = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target; if (e.isIntersecting && rolling && !v.src) { v.preload = 'auto'; v.src = src(v); near.unobserve(v); } }); }, { rootMargin: '600px 0px' });
-  var seen = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.seen = e.isIntersecting; if (e.target !== act || doc.readyState === 'complete') roll(e.target); }); }, { threshold: 0.15 });
+  var near = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = e.target; if (e.isIntersecting && rolling && begun) { bring(v); near.unobserve(v); } }); }, { rootMargin: small ? '60px 0px' : '600px 0px' });
+  var seen = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.seen = e.isIntersecting; roll(e.target); }); }, { threshold: 0.15 });
   films.forEach(function (v) { if (v !== act) near.observe(v); seen.observe(v); });
-  addEventListener('load', function () { setTimeout(function () { roll(act); }, 120); });
+  addEventListener('load', function () { var k = pace(); weak = saver || (k > 0 && k < 45); setTimeout(function () { begun = true; films.forEach(function (v) { roll(v); if (v !== act && !v.src) { near.unobserve(v); near.observe(v); } }); }, weak ? 4000 : 120); });
   function cover(on) { covered = on || doc.hidden; films.forEach(roll); if (!covered) wake(); }
   site.cover = cover;
-  doc.addEventListener('visibilitychange', function () { cover(!!doc.querySelector('dialog[open]')); });
+  doc.addEventListener('visibilitychange', function () { if (!doc.hidden) retryAll(); cover(!!doc.querySelector('dialog[open]')); });
 
   /* ---------- Turn her round: a film of one full turn, moved by the drag ---------- */
   var her = $('her'), turning = false, hold = false, angle = 0, speed = 0, at = 0, now = -1, want = -1, ready = false, last = 0, loop = 0, rest = 0;
   function fetchTurn() {
-    var t = (saree() ? 'turn-' : 'proturn-') + theme(), url = 'film-' + t + '.mp4?3'; if (spin.dataset.t === t) return; spin.dataset.t = t; ready = false; now = -1; spin.preload = 'auto';
+    var t = (saree() ? 'turn-' : 'proturn-') + theme() + small, url = 'film-' + t + '.mp4?3'; if (spin.dataset.t === t) return; spin.dataset.t = t; ready = false; now = -1; spin.preload = 'auto';
     /* the whole film is fetched first, so that every angle is at hand while dragging */
     fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return URL.createObjectURL(b); }).catch(function () { return url; }).then(function (u) { if (spin.dataset.t === t) { spin.src = u; spin.load(); } });
   }
@@ -74,7 +102,7 @@ var site = {
   }
   /* the right picture and film for the look and the light */
   function dress(when) {
-    $('still').src = 'film-' + (saree() ? 'her-' : 'pro-') + theme() + '.webp?3'; act.classList.remove('on'); if (turning) home();
+    $('still').src = 'film-' + (saree() ? 'her-' : 'pro-') + theme() + '.webp'; act.classList.remove('on'); if (turning) home();
     if (act.src) { act.src = src(act); act.addEventListener('loadedmetadata', function () { act.currentTime = when; }, { once: true }); roll(act); }
   }
   function lookName() { $('lookBtn').querySelector('span').textContent = saree() ? 'Formal look' : 'Saree look'; }
@@ -207,7 +235,7 @@ var site = {
     if (b.dataset.do) acts[b.dataset.do](); else if (b.dataset.write) talk(+b.dataset.write); else if (b.dataset.skill) skill(b.dataset.skill, b); else b.closest('dialog').close();
   });
   $('cite').addEventListener('click', function () { copy('Ananya Patel G P, "Layer-Wise Differential Privacy for Federated Intrusion Detection in Heterogeneous IoT Networks," presented at the International Conference on Computing, Communication and Mobile Networks (ICCMN 2026), 23-24 October 2026.', 'Paper details copied'); });
-  var clock = $('now'); function tell() { clock.textContent = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(new Date()).toUpperCase(); } tell(); setInterval(tell, 10000);
+  var clock = $('now'); function tell() { clock.textContent = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).format(new Date()).toUpperCase() + ' IST'; } tell(); setInterval(tell, 10000);
 
   /* ---------- Numbers that count up once, and the results of the AgroMist paper ---------- */
   if (!site.still) new IntersectionObserver(function (es, o) {
@@ -228,7 +256,8 @@ var site = {
   })();
 
   /* ---------- Works without a connection, and can be installed ---------- */
-  if ('serviceWorker' in navigator && (location.hostname === 'ananya-patel-gp.github.io' || /[?&]offline/.test(location.search))) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }, 2500); });
+  if ('serviceWorker' in navigator && (location.hostname === 'ananya-patel-gp.github.io' || /[?&]offline/.test(location.search))) addEventListener('load', function () { setTimeout(function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }, weak ? 30000 : 6000); });
+  addEventListener('load', function () { if (site.tool) try { sessionStorage.removeItem('again'); } catch (e) {} });
   var ask = null; addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; $('appBox').hidden = false; }); addEventListener('appinstalled', function () { $('appBox').hidden = true; toast('Installed'); });
   $('app').addEventListener('click', function () { if (ask) { ask.prompt(); ask = null; $('appBox').hidden = true; } });
 
@@ -339,7 +368,7 @@ var site = {
   /* ---------- Certificates ---------- */
   var certs = all('#certs [data-cert]'), showing = 0;
   function cert(i) {
-    showing = (i + certs.length) % certs.length; var b = certs[showing], img = $('certI'); img.src = 'film-cert-' + b.dataset.cert + '.webp';
+    showing = (i + certs.length) % certs.length; var b = certs[showing], img = $('certI'), w = +b.dataset.w, h = +b.dataset.h; img.width = w; img.height = h; img.style.cssText = 'aspect-ratio:' + w + '/' + h + ';width:min(100%,' + w + 'px,calc((100dvh - 190px)*' + (w / h).toFixed(3) + '));background-image:' + b.dataset.soft; img.src = 'film-cert-' + b.dataset.cert + '.webp';
     $('certT').textContent = b.querySelector('b').textContent; $('certP').textContent = b.querySelectorAll('.ct span')[0].textContent + ', ' + b.querySelector('.when').textContent; img.alt = 'Certificate: ' + $('certT').textContent;
   }
   doc.addEventListener('click', function (e) { var b = e.target.closest('[data-cert]'); if (!b) return; cert(certs.findIndex(function (c) { return c.dataset.cert === b.dataset.cert; })); open($('cert')); });

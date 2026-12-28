@@ -120,7 +120,7 @@
   }
   function tasks(list, done, pick) { const bs = list.map((t, i) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => pick(i) }, h('i', {}, i + 1), h('span', {}, t[0]), h('small', {}, t[1]))); const e = h('div.tasks', { role: 'group', 'aria-label': 'Tasks' }, bs); e.show = at => { bs.forEach((b, i) => { b.setAttribute('aria-pressed', String(i === at)); b.classList.toggle('done', !!done[i]); }); }; return e; }
   K.python = function () {
-    const root = ui.room('python', 'wide.code3'), run = runner('py-work.js?13'); let at = 0, done = ui.load('pyDone', []), mine = ui.load('pyCode', {}), busy = false;
+    const root = ui.room('python', 'wide.code3'), run = runner('py-work.js?14'); let at = 0, done = ui.load('pyDone', []), mine = ui.load('pyCode', {}), busy = false;
     const say = h('p.say2'), ed = ui.editor({ lang: 'py', label: 'Your Python code', on: t => { mine[at] = t; ui.save('pyCode', mine); }, run: () => go() }), out = h('div.outp', { 'aria-live': 'polite' }), help = h('p.small'), list = tasks(py, done, show), hint = btn('Hint', () => { help.textContent = py[at][4]; }, 'lnk'), ans = btn('Show one answer', () => { ed.set(py[at][5]); mine[at] = ed.get(); ui.save('pyCode', mine); }, 'lnk'), b = btn('Run', () => go(), 'btn.main', 'play');
     function show(i) { at = i; const t = py[i]; say.textContent = t[2]; help.textContent = ''; hint.hidden = ans.hidden = !t[4]; out.textContent = ''; out.append(h('p.dim', {}, 'Press Run, or Ctrl and Enter.')); ed.set(mine[i] || t[3]); list.show(i); }
     async function go() {
@@ -157,7 +157,7 @@ INSERT INTO items VALUES (101,1,2),(101,7,1),(101,9,2),(102,4,1),(102,8,2),(103,
     ['Free page', 'Yours', 'Ask the database anything. You can also change it, and Start again brings it back.', '', '', 0]];
   site.sqlTasks = { seed, sq };
   K.sql = function () {
-    const root = ui.room('sql', 'wide.code3'), run = runner('sql-work.js?13'); let at = 0, done = ui.load('sqlDone', []), mine = ui.load('sqlCode', {}), busy = false;
+    const root = ui.room('sql', 'wide.code3'), run = runner('sql-work.js?14'); let at = 0, done = ui.load('sqlDone', []), mine = ui.load('sqlCode', {}), busy = false;
     const say = h('p.say2'), ed = ui.editor({ lang: 'sql', label: 'Your SQL query', on: t => { mine[at] = t; ui.save('sqlCode', mine); }, run: () => go() }), out = h('div.outp', { 'aria-live': 'polite' }), help = h('p.small'), list = tasks(sq, done, show), hint = btn('Hint', () => { help.textContent = sq[at][4]; }, 'lnk'), ans = btn('Show one answer', () => { ed.set(sq[at][3]); mine[at] = ed.get(); ui.save('sqlCode', mine); }, 'lnk'), b = btn('Run', () => go(), 'btn.main', 'play');
     const map = h('div.schema', { 'aria-label': 'Tables in the database' }, [['products', 'id, name, category, price, stock'], ['customers', 'id, name, city'], ['orders', 'id, customer_id, day, status'], ['items', 'order_id, product_id, qty']].map(t => h('button', { type: 'button', title: 'See this table', onclick: () => go('SELECT * FROM ' + t[0] + ';') }, h('b', {}, t[0]), h('span', {}, t[1]))));
     function show(i) { at = i; const t = sq[i]; say.textContent = t[2]; help.textContent = ''; hint.hidden = ans.hidden = !t[4]; out.textContent = ''; out.append(h('p.dim', {}, 'Press Run, or Ctrl and Enter. Press a table name to see what is in it.')); ed.set(mine[i] || (t[3] ? '-- ' + t[0] + '\nSELECT ' : 'SELECT * FROM orders;')); list.show(i); }

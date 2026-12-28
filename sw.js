@@ -1,9 +1,29 @@
-/* Keeps the site working without a connection. The page itself is always asked for first, so visitors never see an old copy while online. */
-var V = 'ananya-13', base = ['./', 'home.css?13', 'home.js?13', 'lab.js?13', 'kits.css?13', 'kits-students.js?13', 'kits-courses.js?13', 'kits-demos.js?13', 'font-inter.woff2', 'font-poppins-600.woff2', 'font-poppins-700.woff2', 'font-poppins-800.woff2', 'film-face2.webp', 'film-icon.png', 'film-shelf.webp', 'film-pro-dark.webp', 'film-pro-light.webp?3', 'film-pro-dark.webp?3'];
-addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return Promise.all(base.map(function (u) { return c.add(new Request(u, { cache: 'reload' })).catch(function () {}); })); }).then(function () { return skipWaiting(); })); });
+/* Keeps the site working on a weak signal or with none.
+   The page and the files it needs are saved together, as one version. Anything not listed here is left to the browser. */
+var N = '14', V = 'ananya-' + N, root = new URL('./', location.href).pathname;
+var need = ['home.css?14', 'home.js?14', 'lab.js?14', 'font-inter.woff2', 'font-poppins-600.woff2', 'font-poppins-700.woff2', 'font-poppins-800.woff2', 'film-face2.webp'];
+var nice = ['film-pro-dark.webp', 'film-pro-light.webp', 'film-shelf.webp', 'film-fed.webp', 'film-oop.webp', 'film-fcn.webp', 'film-sdm.webp', 'film-web.webp', 'film-climb.webp', 'film-logo-gmu.webp', 'film-logo-gmit.webp', 'film-logo-ignitron.webp', 'film-logo-swavik.webp', 'film-logo-techno.webp', 'film-icon.png', 'kits.css?14', 'kits-students.js?14', 'kits-courses.js?14', 'kits-demos.js?14'];
+var used = ['py-core.js', 'py-lib.js', 'py-work.js?14', 'sql-core.js', 'sql-core.wasm', 'sql-work.js?14', 'film-her-dark.webp', 'film-her-light.webp'];
+function none() {}
+/* one after another, so that the pictures on screen never have to wait for this */
+function each(list, job) { return list.reduce(function (p, u) { return p.then(function () { return job(u); }); }, Promise.resolve()); }
+addEventListener('install', function (e) {
+  e.waitUntil(caches.open(V).then(function (c) {
+    return fetch('./', { cache: 'no-cache' }).then(function (a) { return a.clone().text().then(function (t) { if (!a.ok || t.indexOf('home.css?' + N) < 0) throw new Error('not this version'); return c.put('./', a); }); })
+      .then(function () { return each(need, function (u) { return c.add(u); }); }).then(function () { return each(nice, function (u) { return c.add(u).catch(none); }); });
+  }).then(function () { return skipWaiting(); }));
+});
 addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (l) { return Promise.all(l.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); })); }).then(function () { return clients.claim(); })); });
+/* the newest page, or the saved one when the signal takes more than four seconds */
+function page(url) {
+  return new Promise(function (ok, no) {
+    var done = false, saved = function () { return caches.match('./').catch(none).then(function (a) { if (a && !done) { done = true; ok(a); } return a; }); }, slow = setTimeout(saved, 4000);
+    fetch(url, { cache: 'no-cache' }).then(function (a) { clearTimeout(slow); if (!done) { done = true; ok(a); } }, function (x) { clearTimeout(slow); saved().then(function () { if (!done) no(x); }); });
+  });
+}
+function file(r) { return caches.match(r).catch(none).then(function (hit) { return hit || fetch(r).then(function (a) { if (a.status === 200) { var b = a.clone(); caches.open(V).then(function (c) { return c.put(r, b); }).catch(none); } return a; }); }); }
 addEventListener('fetch', function (e) {
-  var r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin || /\.(mp4|glb|usdz)$/.test(u.pathname)) return;
-  if (r.mode === 'navigate') return e.respondWith(fetch(r.url, { cache: 'no-cache', redirect: 'follow' }).then(function (a) { if (a.ok && (u.pathname === '/' || /index\.html$/.test(u.pathname))) { var b = a.clone(); caches.open(V).then(function (c) { c.put('./', b); }); } return a; }).catch(function () { return caches.match('./').then(function (a) { return a || Response.error(); }); }));
-  e.respondWith(caches.match(r).then(function (hit) { var net = function () { return fetch(r).then(function (a) { if (a.ok && a.status === 200) { var b = a.clone(); caches.open(V).then(function (c) { c.put(r, b); }); } return a; }); }; if (hit) { if (!u.search && !/font|core|lib/.test(u.pathname)) net().catch(function () {}); return hit; } return net().catch(function () { return caches.match(r, { ignoreSearch: true }).then(function (a) { return a || Response.error(); }); }); }));
+  var r = e.request, u = new URL(r.url), n = u.pathname.slice(root.length) + u.search; if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.indexOf(root) !== 0) return;
+  if (r.mode === 'navigate') { if (u.pathname === root || u.pathname === root + 'index.html') e.respondWith(page(r.url)); return; }
+  if (need.concat(nice, used).indexOf(n) >= 0) e.respondWith(file(r));
 });

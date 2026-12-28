@@ -19,11 +19,11 @@
     if (!box.open) box.showModal(); box.scrollTop = 0; site.cover(true); if (ready[kit].start) ready[kit].start(arg); if (ready[kit].tick) { then = performance.now(); cancelAnimationFrame(frame); frame = requestAnimationFrame(tick); }
   }
   function tick(t) { if (!box.open || !ready[now].tick) return; var dt = Math.max(0, Math.min(0.05, (t - then) / 1000)); then = t; ready[now].tick(dt); frame = requestAnimationFrame(tick); }
-  /* the larger tools come in three files, each fetched once */
+  /* the larger tools come in three files, each fetched once; on a weak signal a file gets three tries */
+  function get(make, n) { return new Promise(function (ok, no) { var x = make(); x.onload = ok; x.onerror = function () { x.remove(); if (n > 2) no(); else setTimeout(function () { get(make, n + 1).then(ok, no); }, 900 * n); }; document.head.appendChild(x); }); }
+  function part(k, make) { if (!asked[k]) { asked[k] = get(make, 1); asked[k].catch(function () { asked[k] = 0; }); } return asked[k]; }
   function fetchPart(p) {
-    if (!asked.look) asked.look = new Promise(function (ok) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'kits.css?13'; l.onload = l.onerror = ok; document.head.appendChild(l); });
-    if (!asked[p]) asked[p] = new Promise(function (ok, no) { var j = document.createElement('script'); j.src = 'kits-' + p + '.js?13'; j.onload = ok; j.onerror = function () { asked[p] = 0; j.remove(); no(); }; document.head.appendChild(j); });
-    return Promise.all([asked.look, asked[p]]);
+    return Promise.all([part('look', function () { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'kits.css?14'; return l; }), part(p, function () { var j = document.createElement('script'); j.src = 'kits-' + p + '.js?14'; return j; })]);
   }
   function bring(kit, arg) {
     var p = Object.keys(parts).filter(function (k) { return parts[k].indexOf(kit) >= 0; })[0]; box.classList.add('wait');
